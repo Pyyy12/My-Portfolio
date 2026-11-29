@@ -371,12 +371,20 @@ function OrbitSkillsRing({ dims, viewportW }) {
   const gapY = isMobile ? 36 : isTablet ? 48 : 56;
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      itemRefs.current.forEach((node, i) => {
+        if (!node) return;
+        const pos = getBoxPerimeterPoint(i / orbitSkills.length, dims.w, dims.h, gapX, gapY);
+        node.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 20px) translate(-50%, -50%)`;
+      });
+      return;
+    }
     let frame;
     let last = performance.now();
     const tick = (now) => {
       const dt = now - last;
       last = now;
-      progressRef.current = (progressRef.current + dt * 0.000038) % 1;
+      progressRef.current = (progressRef.current + dt * 0.000023) % 1;
 
       const n = orbitSkills.length;
       for (let i = 0; i < n; i++) {
@@ -402,7 +410,7 @@ function OrbitSkillsRing({ dims, viewportW }) {
             className="absolute top-1/2 left-1/2 pointer-events-auto"
           >
             <div
-              className={`hover-shine flex items-center gap-1.5 px-2.5 py-2 sm:px-3 sm:py-2 rounded-2xl border bg-gradient-to-b from-[#131b2e]/95 to-[#0a0e18]/95 backdrop-blur-xl shadow-xl ring-1 ring-white/10 ${skill.glow} hover:scale-125 hover:z-50 transition-transform cursor-pointer`}
+              className={`hover-shine flex items-center gap-1.5 px-2.5 py-2 sm:px-3 sm:py-2 rounded-2xl border bg-gradient-to-b from-[#131b2e]/95 to-[#0a0e18]/95 backdrop-blur-xl shadow-md ring-1 ring-white/5 ${skill.glow} hover:scale-105 hover:z-50 transition-transform cursor-pointer`}
               title={skill.name}
             >
               <skill.Icon />
@@ -758,7 +766,7 @@ function QuizSection() {
   const currentQuestion = questions[currentIndex];
 
   return (
-    <section id="quiz" className="py-20 border-t border-slate-800/80 max-w-4xl mx-auto px-6">
+    <section id="quiz" className="py-16 sm:py-24 border-t border-slate-800/80 max-w-4xl mx-auto px-6">
       <div className="text-center mb-10">
         <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2">
           <HelpCircle size={14} /> Interactive Quiz
@@ -1078,7 +1086,7 @@ export default function App() {
     };
   }, []);
 
-  const heroMinHeight = Math.max(heroDims.h + 180, 560);
+  const heroMinHeight = Math.max(heroDims.h + 160, 560);
   const githubUrl = "https://github.com/Pyyy12";
   const linkedinUrl = "https://www.linkedin.com/in/zulfan-lutfiansyah-b1152128b?utm_source=share_via&utm_content=profile&utm_medium=member_android";
   const instagramUrl = "https://www.instagram.com/lutfiansyahz_?igsh=MWRia3ZidnBxb3l0Ng==";
@@ -1164,10 +1172,11 @@ export default function App() {
   };
 
   const handleMouseMove = (e) => {
+    if (window.innerWidth < 1024 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const { clientX, clientY } = e;
     const { innerWidth, innerHeight } = window;
-    const x = (clientX / innerWidth - 0.5) * 18;
-    const y = (clientY / innerHeight - 0.5) * -18;
+    const x = (clientX / innerWidth - 0.5) * 7;
+    const y = (clientY / innerHeight - 0.5) * -7;
     setMousePos({ x, y });
   };
 
@@ -1229,8 +1238,28 @@ export default function App() {
   return (
     <div 
       onMouseMove={handleMouseMove}
-      className="min-h-screen bg-[#07080d] text-slate-100 selection:bg-emerald-400 selection:text-black font-sans relative overflow-x-hidden"
+      className="portfolio-shell min-h-screen bg-[#07080d] text-slate-100 selection:bg-emerald-400 selection:text-black font-sans relative overflow-x-hidden"
     >
+      <style>{`
+        .portfolio-shell section[id] { scroll-margin-top: 100px; }
+        .portfolio-shell nav a { white-space: nowrap; }
+        .portfolio-shell nav svg { flex-shrink: 0; }
+        .portfolio-shell a:focus-visible, .portfolio-shell button:focus-visible { outline: 2px solid #5eead4; outline-offset: 4px; }
+        .portfolio-shell #hero a { justify-content: center; white-space: nowrap; }
+        .portfolio-shell #projects .group, .portfolio-shell #certificates .group { background: linear-gradient(145deg,#111827,#0b1019); border-color: #253244; }
+        .portfolio-shell #certificates .group > div:last-child { flex-wrap: wrap; gap: 8px; overflow-wrap: anywhere; }
+        @media (min-width: 1280px) and (max-width: 1439px) {
+          .portfolio-shell nav a[title$="Profile"] span { display: none; }
+          .portfolio-shell nav a[title$="Profile"] { padding: 10px; }
+        }
+        @media (max-width: 639px) {
+          .portfolio-shell #hero a { flex: 1 1 42%; padding: 12px 8px; font-size: 12px; }
+          .portfolio-shell #hero h1 { font-size: clamp(28px, 9vw, 40px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .portfolio-shell *, .portfolio-shell *::before, .portfolio-shell *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+        }
+      `}</style>
       {/* Starfield & Space Glows */}
       <div className="fixed inset-0 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:28px_28px] opacity-30 pointer-events-none" />
       <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[850px] h-[450px] bg-gradient-to-b from-indigo-500/15 via-emerald-500/10 to-transparent blur-[160px] pointer-events-none rounded-full" />
@@ -1241,8 +1270,8 @@ export default function App() {
 
       {/* Floating Island Navigation Header */}
       <header className="fixed top-5 left-0 w-full z-50 px-4 sm:px-6 pointer-events-none flex justify-center">
-        <nav className="pointer-events-auto flex items-center justify-between gap-2 sm:gap-4 px-4 py-2.5 rounded-full border border-slate-700/70 bg-[#0b0e17]/85 backdrop-blur-2xl shadow-2xl shadow-black/90 max-w-5xl w-full transition-all duration-300">
-          <a href="#hero" className="flex items-center gap-2.5 pl-2 group">
+        <nav className="pointer-events-auto flex items-center justify-between gap-3 px-4 xl:px-5 py-3 rounded-full border border-slate-700/70 bg-[#0b0e17]/85 backdrop-blur-2xl shadow-2xl shadow-black/90 max-w-[1280px] w-full min-w-0 transition-all duration-300">
+          <a href="#hero" className="flex items-center gap-2.5 pl-1 group shrink-0 whitespace-nowrap">
             <span className="relative flex h-2.5 w-2.5">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
@@ -1253,75 +1282,75 @@ export default function App() {
           </a>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center gap-1 bg-slate-900/70 p-1 rounded-full border border-slate-800">
-            <a href="#about" className="hover-shine flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
+          <div className="hidden xl:flex items-center gap-0.5 shrink-0 whitespace-nowrap bg-slate-900/70 p-1 rounded-full border border-slate-800">
+            <a href="#about" className="hover-shine flex items-center gap-1.5 px-2.5 py-2 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
               <User size={13} className="text-emerald-400" />
               <span>Profile</span>
             </a>
-            <a href="#skills" className="hover-shine flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
+            <a href="#skills" className="hover-shine flex items-center gap-1.5 px-2.5 py-2 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
               <Wrench size={13} className="text-cyan-400" />
               <span>Skills 3D</span>
             </a>
-            <a href="#experience" className="hover-shine flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
+            <a href="#experience" className="hover-shine flex items-center gap-1.5 px-2.5 py-2 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
               <Briefcase size={13} className="text-indigo-400" />
               <span>Journey</span>
             </a>
-            <a href="#projects" className="hover-shine flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
+            <a href="#projects" className="hover-shine flex items-center gap-1.5 px-2.5 py-2 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
               <Boxes size={13} className="text-amber-400" />
               <span>Projects</span>
             </a>
-            <a href="#certificates" className="hover-shine flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
+            <a href="#certificates" className="hover-shine flex items-center gap-1.5 px-2.5 py-2 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
               <Award size={13} className="text-pink-400" />
               <span>Certificates</span>
             </a>
-            <a href="#quiz" className="hover-shine flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
+            <a href="#quiz" className="hover-shine flex items-center gap-1.5 px-2.5 py-2 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
               <HelpCircle size={13} className="text-cyan-300" />
               <span>Quiz</span>
             </a>
-            <a href="#contact" className="hover-shine flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
+            <a href="#contact" className="hover-shine flex items-center gap-1.5 px-2.5 py-2 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
               <Send size={13} className="text-rose-400" />
               <span>Contact</span>
             </a>
           </div>
 
           {/* Social Links */}
-          <div className="hidden sm:flex items-center gap-2">
+          <div className="hidden sm:flex items-center gap-2 shrink-0 ml-auto xl:ml-0 whitespace-nowrap">
             <a
               href={instagramUrl}
               target="_blank"
               rel="noreferrer"
-              className="hover-shine inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-pink-600/20 hover:bg-gradient-to-tr hover:from-amber-400 hover:via-pink-600 hover:to-purple-600 text-pink-400 hover:text-white text-xs font-semibold border border-pink-500/40 transition-all shadow-sm"
+              className="hover-shine inline-flex items-center gap-1.5 px-2.5 py-2 rounded-full bg-pink-600/20 hover:bg-gradient-to-tr hover:from-amber-400 hover:via-pink-600 hover:to-purple-600 text-pink-400 hover:text-white text-xs font-semibold border border-pink-500/40 transition-all shadow-sm"
               title="Instagram Profile"
             >
               <TechIcons.Instagram />
-              <span className="hidden md:inline">Instagram</span>
+              <span className="hidden xl:inline">Instagram</span>
             </a>
             <a
               href={linkedinUrl}
               target="_blank"
               rel="noreferrer"
-              className="hover-shine inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-600/20 hover:bg-blue-600 text-blue-400 hover:text-white text-xs font-semibold border border-blue-500/40 transition-all shadow-sm"
+              className="hover-shine inline-flex items-center gap-1.5 px-2.5 py-2 rounded-full bg-blue-600/20 hover:bg-blue-600 text-blue-400 hover:text-white text-xs font-semibold border border-blue-500/40 transition-all shadow-sm"
               title="LinkedIn Profile"
             >
               <TechIcons.LinkedIn />
-              <span className="hidden md:inline">LinkedIn</span>
+              <span className="hidden xl:inline">LinkedIn</span>
             </a>
             <a
               href={githubUrl}
               target="_blank"
               rel="noreferrer"
-              className="hover-shine inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-800/90 hover:bg-emerald-500 hover:text-black text-slate-200 text-xs font-semibold border border-slate-700 transition-all shadow-sm"
+              className="hover-shine inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-slate-800/90 hover:bg-emerald-500 hover:text-black text-slate-200 text-xs font-semibold border border-slate-700 transition-all shadow-sm"
               title="GitHub Profile"
             >
               <Code2 size={14} />
-              <span className="hidden md:inline">GitHub</span>
+              <span className="hidden xl:inline">GitHub</span>
             </a>
           </div>
 
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="hover-shine lg:hidden p-1.5 rounded-full bg-slate-800 text-slate-300 hover:text-white"
-            aria-label="Toggle Navigation"
+            className="hover-shine xl:hidden p-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white"
+            aria-label="Toggle Navigation" aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
@@ -1330,7 +1359,7 @@ export default function App() {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="fixed top-20 left-4 right-4 z-40 p-5 rounded-2xl border border-slate-800 bg-[#0c1017]/95 backdrop-blur-2xl lg:hidden shadow-2xl flex flex-col gap-2.5">
+        <div className="fixed top-24 left-4 right-4 max-h-[75vh] overflow-y-auto z-40 p-5 rounded-2xl border border-slate-800 bg-[#0c1017]/95 backdrop-blur-2xl xl:hidden shadow-2xl flex flex-col gap-2.5">
           <a href="#about" onClick={() => setMobileMenuOpen(false)} className="hover-shine flex items-center gap-3 px-4 py-2 rounded-xl text-sm text-slate-200 hover:bg-slate-800">
             <User size={15} className="text-emerald-400" /> Profile & Bio
           </a>
@@ -1385,21 +1414,21 @@ export default function App() {
       <section 
         id="hero"
         style={{ minHeight: `${heroMinHeight}px` }}
-        className="pt-36 sm:pt-44 pb-16 max-w-6xl mx-auto px-6 relative perspective-1000 flex flex-col items-center justify-center"
+        className="pt-32 sm:pt-40 pb-24 max-w-6xl mx-auto px-5 sm:px-16 lg:px-24 relative perspective-1000 flex flex-col items-center justify-center"
       >
         <div 
           style={{
             transform: `rotateY(${mousePos.x}deg) rotateX(${mousePos.y}deg)`,
             transition: 'transform 0.15s ease-out'
           }}
-          className="relative z-10 w-full max-w-3xl preserve-3d flex items-center justify-center"
+          className="relative z-10 w-full max-w-4xl preserve-3d flex items-center justify-center"
         >
-          <OrbitSkillsRing dims={heroDims} viewportW={viewportW} />
+          {viewportW >= 1024 && <OrbitSkillsRing dims={heroDims} viewportW={viewportW} />}
 
-          <div className="absolute -inset-1.5 bg-gradient-to-r from-emerald-500 via-cyan-500 to-indigo-500 rounded-3xl blur-xl opacity-30 animate-pulse-aura" />
+          <div className="absolute -inset-1.5 bg-gradient-to-r from-emerald-500 via-cyan-500 to-indigo-500 rounded-3xl blur-2xl opacity-15" />
           <div className="absolute -inset-px bg-gradient-to-b from-white/15 via-transparent to-transparent rounded-3xl pointer-events-none" />
 
-          <div ref={heroCardRef} className="relative w-full p-8 sm:p-14 rounded-3xl border border-slate-700/80 bg-gradient-to-b from-[#0e131f]/95 via-[#0a0d17]/95 to-[#070910]/95 backdrop-blur-2xl shadow-2xl shadow-black/60 text-center overflow-hidden">
+          <div ref={heroCardRef} className="relative w-full p-6 sm:p-12 lg:p-16 rounded-[32px] border border-slate-700/80 bg-gradient-to-b from-[#0e131f]/95 via-[#0a0d17]/95 to-[#070910]/95 backdrop-blur-2xl shadow-2xl shadow-black/60 text-center overflow-hidden">
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-2/3 h-px bg-gradient-to-r from-transparent via-amber-300/40 to-transparent" />
             
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-xs font-mono mb-6 shadow-inner">
@@ -1407,15 +1436,15 @@ export default function App() {
               <span>Full-Stack Engineer & Industrial IoT</span>
             </div>
 
-            <h1 className="font-heading text-4xl sm:text-7xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white via-slate-100 to-slate-400 mb-3">
+            <h1 className="font-heading text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white via-slate-100 to-slate-400 mb-3">
               MY PORTFOLIO
             </h1>
             
-            <div className="text-lg sm:text-2xl font-bold text-emerald-400 tracking-wide mb-4">
+            <div className="text-lg sm:text-2xl font-semibold text-emerald-300 tracking-tight mb-4">
               Software Engineer & AI Enthusiast
             </div>
 
-            <p className="text-sm sm:text-base text-slate-400 max-w-xl mx-auto leading-relaxed mb-8">
+            <p className="text-sm sm:text-base text-slate-300 max-w-xl mx-auto leading-relaxed mb-8">
               Membangun sistem web modular, pipeline integrasi database performa tinggi, dan inferensi visi komputer industri.
             </p>
 
@@ -1446,7 +1475,7 @@ export default function App() {
                 href={githubUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="hover-shine inline-flex items-center gap-2 border border-slate-700 bg-slate-800/60 hover:bg-slate-800 text-slate-200 px-5 py-3 rounded-xl transition-all text-sm font-mono hover:-translate-y-0.5"
+                className="hover-shine inline-flex items-center gap-2 border border-slate-700 bg-slate-800/60 hover:bg-slate-800 text-slate-200 px-5 py-3 rounded-xl transition-all text-sm font-semibold hover:-translate-y-0.5"
               >
                 <Code2 size={16} className="text-emerald-400" /> GitHub
               </a>
@@ -1456,7 +1485,7 @@ export default function App() {
       </section>
 
       {/* About & Profile Section */}
-      <section id="about" className="py-20 border-t border-slate-800/80 max-w-6xl mx-auto px-6">
+      <section id="about" className="py-16 sm:py-24 border-t border-slate-800/80 max-w-6xl mx-auto px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           
           {/* Avatar Profile Card */}
@@ -1467,7 +1496,7 @@ export default function App() {
               onClick={() => setIsWaving(!isWaving)}
               className="relative group cursor-pointer"
             >
-              <div className="absolute -inset-1.5 bg-gradient-to-tr from-yellow-400 via-pink-500 via-purple-600 to-cyan-400 rounded-3xl blur-md opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500" />
+              <div className="absolute -inset-1.5 bg-gradient-to-tr from-yellow-400 via-pink-500 via-purple-600 to-cyan-400 rounded-3xl blur-md opacity-30 group-hover:opacity-60 group-hover:scale-105 transition-all duration-500" />
               
               <div className="relative w-64 h-84 sm:w-72 sm:h-96 rounded-3xl bg-[#0b0e17] border-2 border-slate-700/80 p-3 overflow-hidden flex flex-col items-center justify-between shadow-2xl">
                 
@@ -1679,7 +1708,7 @@ export default function App() {
       </section>
 
       {/* Certificates Section */}
-      <section id="certificates" className="py-20 border-t border-slate-800/80 max-w-6xl mx-auto px-6">
+      <section id="certificates" className="py-16 sm:py-24 border-t border-slate-800/80 max-w-6xl mx-auto px-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-pink-400 mb-2">
@@ -1770,7 +1799,7 @@ export default function App() {
               <img
                 src={selectedCert.image}
                 alt={selectedCert.title}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
             </div>
@@ -1864,7 +1893,7 @@ export default function App() {
       )}
 
       {/* Projects Showcase */}
-      <section id="projects" className="py-20 border-t border-slate-800/80 max-w-6xl mx-auto px-6">
+      <section id="projects" className="py-16 sm:py-24 border-t border-slate-800/80 max-w-6xl mx-auto px-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
           <div>
             <div className="text-xs font-mono uppercase tracking-widest text-emerald-400 mb-2">Showcase</div>
@@ -1960,7 +1989,7 @@ export default function App() {
       </section>
 
       {/* Contact Section */}
-      <section id="contact" className="py-20 border-t border-slate-800/80 max-w-6xl mx-auto px-6">
+      <section id="contact" className="py-16 sm:py-24 border-t border-slate-800/80 max-w-6xl mx-auto px-6">
         <div className="p-8 sm:p-12 rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900/60 to-slate-950/80 flex flex-col md:flex-row items-start md:items-center justify-between gap-8 relative overflow-hidden">
           <div className="max-w-xl">
             <h3 className="font-heading text-2xl sm:text-3xl font-black text-white mb-3">Siap berkolaborasi dalam proyek baru?</h3>
