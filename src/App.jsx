@@ -1476,7 +1476,7 @@ export default function App() {
                   isWaving ? 'opacity-0 scale-95 pointer-events-none' : 'opacity-100 scale-100'
                 }`}>
                   <img
-                    src="./public/zulfanlutfi.png"
+                    src="/zulfanlutfi.png"
                     alt="Zulfan Lutfiansyah"
                     className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
                   />
