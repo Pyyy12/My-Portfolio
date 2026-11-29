@@ -1,0 +1,2099 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  Terminal, 
+  ArrowUpRight, 
+  Cpu, 
+  Layers, 
+  Database, 
+  Mail, 
+  ChevronRight, 
+  Sparkles, 
+  Menu, 
+  X, 
+  Code2, 
+  User, 
+  Wrench, 
+  Briefcase, 
+  Boxes, 
+  Send,
+  Award,
+  Calendar,
+  Building2,
+  CheckCircle2,
+  ExternalLink,
+  MapPin,
+  Eye,
+  MessageSquare,
+  HelpCircle,
+  XCircle,
+  RotateCcw,
+  Trophy,
+  Play
+} from 'lucide-react';
+
+// Fisher-Yates Shuffle — untuk mengacak urutan soal & opsi jawaban kuis
+function shuffleArray(array) {
+  const result = [...array];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+// Hook Reveal-on-Scroll — Animasi Muncul Halus Saat Elemen Masuk Viewport
+function useReveal(threshold = 0.2) {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setVisible(true);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold, rootMargin: "0px 0px -60px 0px" }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [threshold]);
+
+  return [ref, visible];
+}
+
+// Brand SVG Icons
+const TechIcons = {
+  JavaScript: () => (
+    <svg className="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 128 128" fill="none">
+      <path d="M0 0h128v128H0z" fill="#F7DF1E"/>
+      <path d="M67.312 102.106c1.35 2.146 3.123 3.82 5.344 5.02 2.221 1.2 4.908 1.802 8.062 1.802 3.123 0 5.617-.557 7.482-1.671 1.865-1.114 2.798-2.614 2.798-4.5 0-1.415-.558-2.614-1.672-3.597-1.115-.985-2.906-1.843-5.372-2.574l-6.852-2.023c-4.48-1.328-7.854-3.23-10.122-5.706-2.268-2.476-3.402-5.77-3.402-9.882 0-3.342.921-6.275 2.763-8.8 1.842-2.525 4.417-4.477 7.726-5.856 3.308-1.378 7.153-2.068 11.535-2.068 4.298 0 8.062.772 11.291 2.316 3.23 1.544 5.753 3.738 7.57 6.582l-9.155 5.885c-1.258-1.97-2.738-3.39-4.44-4.26-1.702-.87-3.694-1.306-5.976-1.306-2.525 0-4.52.473-5.986 1.418-1.465.945-2.198 2.23-2.198 3.855 0 1.287.525 2.37 1.576 3.25 1.05.88 2.748 1.684 5.093 2.41l6.765 2.11c5.093 1.545 8.878 3.666 11.354 6.365 2.476 2.7 3.714 6.177 3.714 10.432 0 3.77-.969 7.027-2.907 9.771-1.938 2.743-4.664 4.803-8.179 6.18-3.515 1.377-7.618 2.066-12.308 2.066-5.617 0-10.372-.98-14.265-2.94-3.893-1.96-6.852-4.87-8.877-8.73l9.803-5.748zM18.728 103.541l9.537-5.834c1.196 1.942 2.41 3.257 3.642 3.946 1.232.688 2.756 1.033 4.57 1.033 2.146 0 3.834-.64 5.064-1.92 1.23-1.28 1.845-3.69 1.845-7.23V61.127H55.43v32.684c0 6.643-1.637 11.724-4.912 15.244-3.275 3.52-8.03 5.28-14.265 5.28-4.717 0-8.835-1.045-12.355-3.136-3.52-2.091-5.244-4.641-5.17-7.658z" fill="#000"/>
+    </svg>
+  ),
+  ReactJS: () => (
+    <svg className="w-5 h-5 sm:w-6 sm:h-6 animate-[spin_12s_linear_infinite]" viewBox="-11.5 -10.232 23 20.463" fill="none">
+      <circle cx="0" cy="0" r="2.05" fill="#61DAFB"/>
+      <g stroke="#61DAFB" strokeWidth="1">
+        <ellipse rx="11" ry="4.2"/>
+        <ellipse rx="11" ry="4.2" transform="rotate(60)"/>
+        <ellipse rx="11" ry="4.2" transform="rotate(120)"/>
+      </g>
+    </svg>
+  ),
+  PHP: () => (
+    <svg className="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 128 128">
+      <path fill="#777BB4" d="M124.975 44.573c-3.08-9.083-9.52-13.626-19.324-13.626H71.493c-2.427 0-4.668 1.587-5.578 3.949l-19.418 50.41a4.939 4.939 0 0 0 .653 4.845c1.12 1.4 2.893 2.217 4.725 2.217h16.892a4.987 4.987 0 0 0 4.678-3.296l4.668-12.13h10.453c13.065 0 23.33-4.019 30.795-12.06 7.466-8.04 9.473-17.65 6.014-28.309zm-26.688 23.518c-3.733 4.019-9.146 6.014-16.238 6.014h-8.026l6.859-17.75h9.426c6.066 0 9.894 1.587 11.48 4.759 1.587 3.173.747 6.816-3.488 11.233zM53.483 44.573C50.403 35.49 43.963 30.947 34.16 30.947H0L.093 32.813l16.145 42.043H5.786a4.992 4.992 0 0 0-4.678 3.297L.093 80.916l19.418 50.41c.91 2.362 3.151 3.949 5.578 3.949h16.892a4.987 4.987 0 0 0 4.678-3.296l4.668-12.13h10.453c13.065 0 23.33-4.019 30.795-12.06 7.466-8.04 9.473-17.65 6.014-28.309-3.08-9.083-9.52-13.626-19.324-13.626H59.061l-5.578 14.629zm-7.606 23.518c-3.733 4.019-9.146 6.014-16.238 6.014h-8.026l6.859-17.75h9.426c6.066 0 9.894 1.587 11.48 4.759 1.587 3.173.747 6.816-3.488 11.233z"/>
+    </svg>
+  ),
+  Python: () => (
+    <svg className="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 128 128">
+      <path fill="#3776AB" d="M63.086 0c-15.176 0-24.316 2.146-28.697 6.43-5.253 5.143-5.553 10.669-5.553 23.237v10.521h34.805v5.115H17.848C5.28 45.303 0 52.88 0 64.094c0 12.33 3.923 20.307 15.656 20.307h9.096V73.498c0-10.233 8.799-19.043 19.043-19.043h34.783c8.434 0 15.422-7.234 15.422-15.656V15.656C93.999 5.424 85.342 0 63.086 0zm-10.27 9.842a4.417 4.417 0 1 1 .004 8.835 4.417 4.417 0 0 1-.004-8.835z"/>
+      <path fill="#FFD43B" d="M64.914 128c15.176 0 24.316-2.146 28.697-6.43 5.253-5.143 5.553-10.669 5.553-23.237V87.812H64.359v-5.115h45.793c12.568 0 17.848-7.577 17.848-18.791 0-12.33-3.923-20.307-15.656-20.307h-9.096v10.903c0 10.233-8.799 19.043-19.043 19.043H49.479c-8.434 0-15.422 7.234-15.422 15.656v23.146C34.057 122.576 42.714 128 64.914 128zm10.27-9.842a4.417 4.417 0 1 1-.004-8.835 4.417 4.417 0 0 1 .004 8.835z"/>
+    </svg>
+  ),
+  Laravel: () => (
+    <svg className="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 128 128">
+      <path fill="#FF2D20" d="M117.8 28.6L68.5 0.2c-2.8-1.6-6.2-1.6-9 0L10.2 28.6C7.4 30.2 5.7 33.2 5.7 36.4v56.8c0 3.2 1.7 6.2 4.5 7.8l49.3 28.4c2.8 1.6 6.2 1.6 9 0l49.3-28.4c2.8-1.6 4.5-4.6 4.5-7.8V36.4c0-3.2-1.7-6.2-4.5-7.8zm-53.8 89.2L16.2 90.6V39.9l47.8 27.2v50.7zm4.3-58.5L20.8 32.4 64 7.5l43.2 24.9-38.9 26.9zm43.5 31.3L68.3 117.8V67.1l43.5-27.2v50.7z"/>
+    </svg>
+  ),
+  Java: () => (
+    <svg className="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 128 128">
+      <path fill="#EA2D2E" d="M46.7 101.4s-9.4 1.5 6.7 2.1c19.6.8 30.4-1.3 30.4-1.3s-4.3 2.6-13.8 4.1c-13.9 2.2-31.5 2.1-41.5-.7-3.8-1.1 4.5-3.8 18.2-4.2zm-2.8-15.6s-10.9 2.3 4.6 2.8c18.5.6 36.3-1.6 36.3-1.6s-5.2 2.3-15.5 3.8c-15.2 2.2-38 2.6-47.5-.7-4.4-1.5 7-4.1 22.1-4.3zm21.4-23.7c4.6 5.3-1.2 10.3-1.2 10.3s11.5-5.9 6.2-13.2c-5.2-7.1-9.2-10.7 12.3-22.9 0 0-25 6.4-17.3 25.8zm27.4 34.6c-4.4 3.4-21.7 5.6-36.9 2.4-5.3-1.1-1.3-3.4 1.1-3.6 9.8-.7 19.3-.9 28.9.2 3.1.4 6.9.7 6.9 1z"/>
+      <path fill="#5382A1" d="M84.4 79.5c12.2-6.3 6.6-17.8 6.6-17.8s-3.5 5.8-12.8 8.4c-9.9 2.8-16.7 1.4-29.2-2.1-9-2.5-18.4-1.6-18.4-1.6s3.8 2.6 13.9 4.3c15.7 2.6 26.6 4.7 39.9 8.8zm-11.8-49.3c5.3 6.1-3.6 15.6-3.6 15.6s9.7-7.7 4.7-14.7c-5.3-7.4-6.4-11.5 8.6-21.4 0 0-18.7 8.3-9.7 20.5z"/>
+    </svg>
+  ),
+  C: () => (
+    <svg className="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 128 128">
+      <path fill="#00599C" d="M116.4 89.2c-8.9 15.4-25.5 25.8-44.5 25.8-28.7 0-52-23.3-52-52s23.3-52 52-52c19 0 35.6 10.4 44.5 25.8l-19.1 11c-5.5-9.6-15.7-16-27.4-16-17.2 0-31.2 14-31.2 31.2s14 31.2 31.2 31.2c11.7 0 21.9-6.4 27.4-16l19.1 11z"/>
+    </svg>
+  ),
+  CSharp: () => (
+    <svg className="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 128 128">
+      <path fill="#239120" d="M116.4 89.2c-8.9 15.4-25.5 25.8-44.5 25.8-28.7 0-52-23.3-52-52s23.3-52 52-52c19 0 35.6 10.4 44.5 25.8l-19.1 11c-5.5-9.6-15.7-16-27.4-16-17.2 0-31.2 14-31.2 31.2s14 31.2 31.2 31.2c11.7 0 21.9-6.4 27.4-16l19.1 11z"/>
+      <path fill="#239120" d="M103 44h5v12h12v5h-12v12h-5V61H91v-5h12V44zm-18 6h4v12h12v4H89v12h-4V66H73v-4h12V50z"/>
+    </svg>
+  ),
+  HTML5: () => (
+    <svg className="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 128 128">
+      <path fill="#E34F26" d="M13.5 0l10.4 116.6 40.1 11.4 40.1-11.4 10.4-116.6H13.5z"/>
+      <path fill="#EF652A" d="M64 10.5v106.8l30.9-8.8 8.1-98H64z"/>
+      <path fill="#ECECEC" d="M64 49.3H46.7l-1.2-13.6H64V22.2H31.1l3.5 40.7H64V49.3zm0 37.1l-15.3-4.1-.9-11.1H34.4l1.9 22.3 27.7 7.7V86.4z"/>
+      <path fill="#FFF" d="M64 49.3h17.3l-1.6 18.5-15.7 4.2v14.4l27.7-7.7.3-3.6 2.9-32.9.6-6.5.6-6.4H64v13.6z"/>
+    </svg>
+  ),
+  CSS3: () => (
+    <svg className="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 128 128">
+      <path fill="#1572B6" d="M13.5 0l10.4 116.6 40.1 11.4 40.1-11.4 10.4-116.6H13.5z"/>
+      <path fill="#33A9DC" d="M64 10.5v106.8l30.9-8.8 8.1-98H64z"/>
+      <path fill="#ECECEC" d="M64 49.3H46.7l-1.2-13.6H64V22.2H31.1l3.5 40.7H64V49.3zm0 37.1l-15.3-4.1-.9-11.1H34.4l1.9 22.3 27.7 7.7V86.4z"/>
+      <path fill="#FFF" d="M64 49.3h17.3l-1.6 18.5-15.7 4.2v14.4l27.7-7.7.3-3.6 2.9-32.9.6-6.5.6-6.4H64v13.6z"/>
+    </svg>
+  ),
+  MySQL: () => (
+    <svg className="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 128 128">
+      <path fill="#00758F" d="M37.3 35.8c-2.3 3.9-3.9 9.3-4.2 14.5 5.6-3.8 11.8-6.1 18.1-6.7-3.9-3.8-9-6.3-13.9-7.8zm53.4 0c-4.9 1.5-10 4-13.9 7.8 6.3.6 12.5 2.9 18.1 6.7-.3-5.2-1.9-10.6-4.2-14.5zM64 53.4c-9.1 0-17.7 2.7-25 7.6 7.4 5 16 7.7 25 7.7s17.6-2.7 25-7.7c-7.3-4.9-15.9-7.6-25-7.6z"/>
+    </svg>
+  ),
+  LinkedIn: () => (
+    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+    </svg>
+  ),
+  Instagram: () => (
+    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none">
+      <defs>
+        <linearGradient id="igGradientBtn" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#FEE411"/>
+          <stop offset="25%" stopColor="#FB5B32"/>
+          <stop offset="50%" stopColor="#E8354F"/>
+          <stop offset="75%" stopColor="#C22F97"/>
+          <stop offset="100%" stopColor="#7638D8"/>
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="20" height="20" rx="6" fill="url(#igGradientBtn)"/>
+      <rect x="6" y="6" width="12" height="12" rx="4" stroke="#fff" strokeWidth="1.6" fill="none"/>
+      <circle cx="12" cy="12" r="3.1" stroke="#fff" strokeWidth="1.6" fill="none"/>
+      <circle cx="17" cy="7" r="1.1" fill="#fff"/>
+    </svg>
+  )
+};
+
+const marqueeList1 = [
+  { name: "JavaScript", role: "Frontend & Node", Icon: TechIcons.JavaScript, border: "hover:border-yellow-500/60" },
+  { name: "React JS", role: "SPA Architecture", Icon: TechIcons.ReactJS, border: "hover:border-cyan-500/60" },
+  { name: "PHP", role: "API Backend", Icon: TechIcons.PHP, border: "hover:border-indigo-500/60" },
+  { name: "Laravel", role: "MVC Framework", Icon: TechIcons.Laravel, border: "hover:border-red-500/60" },
+  { name: "Python", role: "AI & Automation", Icon: TechIcons.Python, border: "hover:border-blue-500/60" }
+];
+
+const marqueeList2 = [
+  { name: "MySQL", role: "Relational DB", Icon: TechIcons.MySQL, border: "hover:border-teal-500/60" },
+  { name: "Java", role: "Enterprise OOP", Icon: TechIcons.Java, border: "hover:border-orange-500/60" },
+  { name: "C#", role: ".NET Software", Icon: TechIcons.CSharp, border: "hover:border-emerald-500/60" },
+  { name: "C", role: "Low-level Systems", Icon: TechIcons.C, border: "hover:border-sky-500/60" },
+  { name: "HTML5 / CSS3", role: "Semantic Layout", Icon: TechIcons.HTML5, border: "hover:border-amber-500/60" }
+];
+
+// Penjelasan Detail Tiap Bahasa/Teknologi + Contoh Kode
+const skillDetails = {
+  "JavaScript": {
+    fileName: "app.js",
+    description: "Bahasa inti yang saya pakai untuk logika interaktif di browser maupun server (Node.js). Saya terbiasa memanipulasi DOM, memanggil fetch API, dan mengelola alur data asynchronous di berbagai proyek web.",
+    code: `// Contoh async fetch data dari API
+async function getData(url) {
+  const res = await fetch(url);
+  const data = await res.json();
+  return data;
+}`
+  },
+  "React JS": {
+    fileName: "App.jsx",
+    description: "Library favorit saya untuk membangun antarmuka SPA berbasis komponen. Saya terbiasa memakai hooks (useState, useEffect), state management, dan integrasi API secara real-time — termasuk website portofolio ini sendiri.",
+    code: `// Komponen counter sederhana
+function Counter() {
+  const [count, setCount] = useState(0);
+  return (
+    <button onClick={() => setCount(count + 1)}>
+      {count}
+    </button>
+  );
+}`
+  },
+  "PHP": {
+    fileName: "index.php",
+    description: "Bahasa backend yang saya gunakan untuk membangun REST API dan logika sisi server, sering saya padukan dengan MySQL di lingkungan Laragon untuk proyek kampus maupun pribadi.",
+    code: `<?php
+// Endpoint API sederhana
+function getUser($id) {
+  $user = DB::table('users')->find($id);
+  return json_encode($user);
+}`
+  },
+  "Laravel": {
+    fileName: "UserController.php",
+    description: "Framework PHP favorit saya untuk backend terstruktur — routing, Eloquent ORM, migration, dan REST API dengan pola MVC yang rapi dan mudah dikembangkan.",
+    code: `class UserController extends Controller {
+  public function index() {
+    $users = User::where('active', 1)->get();
+    return response()->json($users);
+  }
+}`
+  },
+  "Python": {
+    fileName: "main.py",
+    description: "Saya gunakan untuk automasi, pemrosesan data, dan computer vision (OpenCV, YOLO) — termasuk pipeline deteksi cacat produk berbasis AI di salah satu proyek industri saya.",
+    code: `# Fungsi klasifikasi gambar sederhana
+def classify(image):
+    prediction = model.predict(image)
+    return prediction.argmax()`
+  },
+  "MySQL": {
+    fileName: "query.sql",
+    description: "Database relasional utama yang saya pakai untuk merancang skema, optimasi query, dan integrasi data pada sistem berskala industri maupun akademik.",
+    code: `SELECT name, email FROM users
+WHERE status = 'active'
+ORDER BY created_at DESC
+LIMIT 10;`
+  },
+  "Java": {
+    fileName: "Main.java",
+    description: "Saya pelajari untuk memahami pemrograman berorientasi objek (OOP) tingkat enterprise, struktur data, dan algoritma secara lebih mendalam.",
+    code: `public class Main {
+  public static void main(String[] args) {
+    int total = 0;
+    for (int i = 1; i <= 10; i++) total += i;
+    System.out.println(total);
+  }
+}`
+  },
+  "C#": {
+    fileName: "Program.cs",
+    description: "Saya pakai untuk memahami ekosistem .NET dan pengembangan software berbasis OOP, termasuk struktur data dan logika aplikasi desktop/enterprise.",
+    code: `public class Program {
+  public static void Main() {
+    var items = new List<int> {1, 2, 3};
+    foreach (var item in items)
+      Console.WriteLine(item);
+  }
+}`
+  },
+  "C": {
+    fileName: "main.c",
+    description: "Fondasi saya dalam memahami manajemen memori dan logika pemrograman tingkat rendah (low-level systems) — dasar penting sebelum mempelajari bahasa modern lainnya.",
+    code: `#include <stdio.h>
+int main() {
+  int sum = 0;
+  for (int i = 1; i <= 10; i++) sum += i;
+  printf("Total: %d", sum);
+  return 0;
+}`
+  },
+  "HTML5 / CSS3": {
+    fileName: "index.html",
+    description: "Pondasi setiap antarmuka web yang saya bangun — struktur semantik dengan HTML5 dan styling modern menggunakan CSS3 (flexbox, grid, hingga animasi kustom).",
+    code: `<div class="card">
+  <h2>Hello World</h2>
+</div>
+
+<style>
+.card { padding: 1rem; border-radius: 12px; }
+</style>`
+  }
+};
+
+// Highlighter Kode Ringan
+function highlightCode(code) {
+  let escaped = code
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+  escaped = escaped.replace(/(\/\/.*|#(?!include).*)$/gm, '<span class="text-slate-500 italic">$1</span>');
+  escaped = escaped.replace(/("(?:[^"\\]|\\.)*"|'.*?'|`[^`]*`)/g, '<span class="text-emerald-300">$1</span>');
+
+  const keywords = [
+    "function", "return", "const", "let", "var", "if", "else", "for", "while",
+    "class", "public", "private", "static", "void", "int", "string", "def",
+    "import", "from", "new", "extends", "using", "include", "printf", "echo",
+    "SELECT", "FROM", "WHERE", "ORDER", "BY", "LIMIT", "async", "await", "foreach"
+  ];
+  const kwRegex = new RegExp(`\\b(${keywords.join("|")})\\b`, "g");
+  escaped = escaped.replace(kwRegex, '<span class="text-purple-400 font-semibold">$1</span>');
+  escaped = escaped.replace(/\b(\d+)\b/g, '<span class="text-orange-300">$1</span>');
+
+  return escaped;
+}
+
+function CodeBlock({ code, fileName }) {
+  return (
+    <div className="rounded-xl overflow-hidden border border-slate-700/80 bg-[#0a0e17] shadow-inner">
+      <div className="flex items-center gap-2 px-4 py-2.5 bg-[#11172a] border-b border-slate-700/60">
+        <span className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
+        <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
+        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
+        <span className="ml-3 text-[11px] font-mono text-slate-400">{fileName}</span>
+      </div>
+      <pre className="p-4 sm:p-5 overflow-x-auto text-[13px] leading-relaxed">
+        <code
+          className="font-mono text-slate-300"
+          dangerouslySetInnerHTML={{ __html: highlightCode(code) }}
+        />
+      </pre>
+    </div>
+  );
+}
+
+const orbitSkills = [
+  { name: "JavaScript", Icon: TechIcons.JavaScript, glow: "shadow-yellow-500/40 border-yellow-500/50" },
+  { name: "React JS", Icon: TechIcons.ReactJS, glow: "shadow-cyan-500/40 border-cyan-500/50" },
+  { name: "PHP", Icon: TechIcons.PHP, glow: "shadow-indigo-500/40 border-indigo-500/50" },
+  { name: "Laravel", Icon: TechIcons.Laravel, glow: "shadow-red-500/40 border-red-500/50" },
+  { name: "Python", Icon: TechIcons.Python, glow: "shadow-blue-500/40 border-blue-500/50" },
+  { name: "MySQL", Icon: TechIcons.MySQL, glow: "shadow-teal-500/40 border-teal-500/50" },
+  { name: "Java", Icon: TechIcons.Java, glow: "shadow-orange-500/40 border-orange-500/50" },
+  { name: "C#", Icon: TechIcons.CSharp, glow: "shadow-emerald-500/40 border-emerald-500/50" },
+  { name: "C", Icon: TechIcons.C, glow: "shadow-sky-500/40 border-sky-500/50" },
+  { name: "HTML5", Icon: TechIcons.HTML5, glow: "shadow-amber-500/40 border-amber-500/50" },
+  { name: "CSS3", Icon: TechIcons.CSS3, glow: "shadow-blue-500/40 border-blue-500/50" }
+];
+
+function getBoxPerimeterPoint(progress, width, height, gapX, gapY) {
+  const w = width + gapX * 2;
+  const h = height + gapY * 2;
+  const perimeter = 2 * (w + h);
+  let d = ((progress % 1) + 1) % 1 * perimeter;
+
+  const halfW = w / 2;
+  const halfH = h / 2;
+
+  if (d < w) return { x: -halfW + d, y: -halfH };
+  d -= w;
+  if (d < h) return { x: halfW, y: -halfH + d };
+  d -= h;
+  if (d < w) return { x: halfW - d, y: halfH };
+  d -= w;
+  return { x: -halfW, y: halfH - d };
+}
+
+function OrbitSkillsRing({ dims, viewportW }) {
+  const itemRefs = useRef([]);
+  const progressRef = useRef(0);
+
+  const isMobile = viewportW < 640;
+  const isTablet = viewportW < 1024;
+  
+  const gapX = isMobile ? 32 : isTablet ? 42 : 52;
+  const gapY = isMobile ? 36 : isTablet ? 48 : 56;
+
+  useEffect(() => {
+    let frame;
+    let last = performance.now();
+    const tick = (now) => {
+      const dt = now - last;
+      last = now;
+      progressRef.current = (progressRef.current + dt * 0.000038) % 1;
+
+      const n = orbitSkills.length;
+      for (let i = 0; i < n; i++) {
+        const node = itemRefs.current[i];
+        if (!node) continue;
+        const itemOffset = i / n;
+        const pos = getBoxPerimeterPoint(progressRef.current + itemOffset, dims.w, dims.h, gapX, gapY);
+        node.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 20px) translate(-50%, -50%)`;
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [dims.w, dims.h, gapX, gapY]);
+
+  return (
+    <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30 preserve-3d">
+      <div className="relative w-0 h-0 preserve-3d">
+        {orbitSkills.map((skill, i) => (
+          <div
+            key={skill.name}
+            ref={(el) => (itemRefs.current[i] = el)}
+            className="absolute top-1/2 left-1/2 pointer-events-auto"
+          >
+            <div
+              className={`hover-shine flex items-center gap-1.5 px-2.5 py-2 sm:px-3 sm:py-2 rounded-2xl border bg-gradient-to-b from-[#131b2e]/95 to-[#0a0e18]/95 backdrop-blur-xl shadow-xl ring-1 ring-white/10 ${skill.glow} hover:scale-125 hover:z-50 transition-transform cursor-pointer`}
+              title={skill.name}
+            >
+              <skill.Icon />
+              <span className="hidden md:inline text-[11px] font-bold text-white whitespace-nowrap">
+                {skill.name}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const experienceData = [
+  {
+    role: "Full-Stack & Industrial Software Developer",
+    organization: "Politeknik STMI Jakarta",
+    period: "2024 - Sekarang",
+    tag: "Academic & Systems",
+    description: "Mengembangkan sistem Production Planning Control (PPC), integrasi presensi RFID, dan modul inferensi deteksi cacat manufaktur.",
+    skills: ["React", "Laravel", "MySQL", "Python", "FastAPI"]
+  },
+  {
+    role: "Data Clustering & IT Systems Intern",
+    organization: "Auto2000 Kramat Jati",
+    period: "2025",
+    tag: "Internship",
+    description: "Menganalisis dan mengelompokkan data pelanggan servis serta optimasi basis data operasional bengkel terintegrasi.",
+    skills: ["Data Clustering", "Python", "MySQL", "Data Pipeline"]
+  },
+  {
+    role: "Core Technical & Committee Coordinator",
+    organization: "HIMASIS STMI Jakarta",
+    period: "2025",
+    tag: "Organization",
+    description: "Mengkoordinasikan infrastruktur teknis, manajemen operasional event tahunan TWITER MAZE, dan publikasi program kerja.",
+    skills: ["Team Leadership", "Project Coordination", "Web Management"]
+  }
+];
+
+const experienceStyleMap = {
+  "Academic & Systems": {
+    Icon: Building2,
+    dot: "border-emerald-400 shadow-emerald-500/50",
+    tagPill: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+    cardHover: "hover:border-emerald-500/50 hover:shadow-emerald-500/10",
+    titleHover: "group-hover:text-emerald-400",
+    iconColor: "text-emerald-400"
+  },
+  "Internship": {
+    Icon: Briefcase,
+    dot: "border-cyan-400 shadow-cyan-500/50",
+    tagPill: "bg-cyan-500/10 text-cyan-400 border-cyan-500/20",
+    cardHover: "hover:border-cyan-500/50 hover:shadow-cyan-500/10",
+    titleHover: "group-hover:text-cyan-400",
+    iconColor: "text-cyan-400"
+  },
+  "Organization": {
+    Icon: Award,
+    dot: "border-pink-400 shadow-pink-500/50",
+    tagPill: "bg-pink-500/10 text-pink-400 border-pink-500/20",
+    cardHover: "hover:border-pink-500/50 hover:shadow-pink-500/10",
+    titleHover: "group-hover:text-pink-400",
+    iconColor: "text-pink-400"
+  }
+};
+
+function ExperienceItem({ exp, index }) {
+  const isEven = index % 2 === 0;
+  const [ref, visible] = useReveal(0.15);
+  const style = experienceStyleMap[exp.tag] || experienceStyleMap["Academic & Systems"];
+  const TagIcon = style.Icon;
+
+  const card = (
+    <div className={`p-6 sm:p-7 rounded-2xl border border-slate-800/90 bg-gradient-to-br from-slate-900/70 to-[#0b0f19] ${style.cardHover} hover:-translate-y-1.5 hover:shadow-2xl transition-all duration-300 group text-left`}>
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <span className={`text-xs font-mono px-3 py-1 rounded-full border ${style.tagPill}`}>
+          {exp.tag}
+        </span>
+        <span className="flex items-center gap-1.5 text-xs font-mono text-slate-400">
+          <Calendar size={13} className={style.iconColor} /> {exp.period}
+        </span>
+      </div>
+      <h3 className={`text-lg sm:text-xl font-bold text-white ${style.titleHover} transition-colors mb-1`}>
+        {exp.role}
+      </h3>
+      <div className="text-sm font-medium text-slate-300 flex items-center gap-1.5 mb-3">
+        <Building2 size={15} className={style.iconColor} /> {exp.organization}
+      </div>
+      <p className="text-slate-400 text-sm leading-relaxed mb-4">
+        {exp.description}
+      </p>
+      <div className="flex flex-wrap gap-2 pt-3 border-t border-slate-800/80">
+        {exp.skills.map((s, i) => (
+          <span key={i} className="text-[11px] font-mono px-2.5 py-0.5 rounded bg-slate-800/80 text-slate-300 border border-slate-700/40">
+            {s}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+
+  return (
+    <div ref={ref} className="relative grid grid-cols-1 md:grid-cols-2 items-center">
+      <div
+        className={`absolute left-4 md:left-1/2 -translate-x-1/2 w-9 h-9 rounded-full bg-[#07080d] border-2 ${style.dot} z-20 flex items-center justify-center shadow-lg transition-all duration-500 ${
+          visible ? "scale-100 opacity-100" : "scale-50 opacity-0"
+        }`}
+      >
+        <TagIcon size={14} className={style.iconColor} />
+      </div>
+
+      {!isEven ? (
+        <div
+          className={`pl-16 md:pl-0 md:pr-12 w-full transition-all duration-700 ease-out ${
+            visible ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-10"
+          }`}
+        >
+          {card}
+        </div>
+      ) : (
+        <div className="hidden md:block" />
+      )}
+
+      {isEven ? (
+        <div
+          className={`pl-16 md:pl-12 md:pr-0 w-full md:col-start-2 transition-all duration-700 ease-out ${
+            visible ? "opacity-100 translate-x-0" : "opacity-0 translate-x-10"
+          }`}
+        >
+          {card}
+        </div>
+      ) : (
+        <div className="hidden md:block" />
+      )}
+    </div>
+  );
+}
+
+const certificatesData = [
+  {
+    id: 1,
+    title: "Juara 2 - Line Follower Close National Contest",
+    issuer: "COKRO APP / Politeknik APP Jakarta",
+    year: "2024",
+    code: "CERT-LF-APP-2024",
+    tag: "Robotics & Competition",
+    image: "/sertifikat/Sertif1.JPG"
+  },
+  {
+    id: 2,
+    title: "Peserta Line Follower Umum - Electronics Open Robotic",
+    issuer: "Universitas Negeri Jakarta (UNJ)",
+    year: "2024",
+    code: "162/SRT/EOR/KU/BEMPTRO/XII/2024",
+    tag: "Robotics & Hardware",
+    image: "/sertifikat/Sertif2.JPG"
+  },
+  {
+    id: 3,
+    title: "Panitia Study Club: From Zero to be a Fullstack with Himasis",
+    issuer: "HIMASIS Politeknik STMI Jakarta",
+    year: "2025",
+    code: "CERT-SC-HMS-2025",
+    tag: "Organization & Mentoring",
+    image: "/sertifikat/Sertif3.JPG"
+  },
+  {
+    id: 4,
+    title: "Panitia TWITER (JURASSIC) HIMASIS STMI Jakarta",
+    issuer: "HIMASIS Politeknik STMI Jakarta",
+    year: "2024",
+    code: "CERT-TWITER-2024",
+    tag: "Event & Organization",
+    image: "/sertifikat/Sertif4.JPG"
+  },
+  {
+    id: 5,
+    title: "Peserta Pembuatan Sistem Database Perusahaan",
+    issuer: "PT Gayu Pangestu Wicaksono",
+    year: "2025",
+    code: "CERT-DB-GPW-2025",
+    tag: "Database & Industry",
+    image: "/sertifikat/Sertif5.JPG"
+  },
+  {
+    id: 6,
+    title: "Panitia Kompetisi Nasional REACTOR STMI Jakarta",
+    issuer: "Politeknik STMI Jakarta",
+    year: "2025",
+    code: "CERT-REACTOR-2025",
+    tag: "National Event Committee",
+    image: "/sertifikat/Sertif6.JPG"
+  }
+];
+
+const quizQuestionsPool = [
+  {
+    id: 1,
+    question: "Bahasa pemrograman apa yang logo-nya berbentuk dua ekor ular saling melilit?",
+    options: [
+      { text: "Java", correct: false },
+      { text: "Python", correct: true },
+      { text: "Ruby", correct: false },
+      { text: "C++", correct: false },
+      { text: "PHP", correct: false }
+    ]
+  },
+  {
+    id: 2,
+    question: "Framework CSS utility-first yang dipakai untuk membangun tampilan website ini adalah?",
+    options: [
+      { text: "Bootstrap", correct: false },
+      { text: "Bulma", correct: false },
+      { text: "Tailwind CSS", correct: true },
+      { text: "Foundation", correct: false },
+      { text: "Material UI", correct: false }
+    ]
+  },
+  {
+    id: 3,
+    question: "Apa kepanjangan yang tepat dari HTML?",
+    options: [
+      { text: "Hyper Trainer Marking Language", correct: false },
+      { text: "High Text Markup Language", correct: false },
+      { text: "Hyper Text Markup Language", correct: true },
+      { text: "Home Tool Markup Language", correct: false },
+      { text: "Hyper Text Making Language", correct: false }
+    ]
+  },
+  {
+    id: 4,
+    question: "Bahasa yang paling umum digunakan khusus untuk styling tampilan halaman web adalah?",
+    options: [
+      { text: "SQL", correct: false },
+      { text: "JavaScript", correct: false },
+      { text: "C#", correct: false },
+      { text: "CSS", correct: true },
+      { text: "Python", correct: false }
+    ]
+  },
+  {
+    id: 5,
+    question: "Apa nama package manager bawaan (default) untuk Node.js?",
+    options: [
+      { text: "pip", correct: false },
+      { text: "composer", correct: false },
+      { text: "cargo", correct: false },
+      { text: "gem", correct: false },
+      { text: "npm", correct: true }
+    ]
+  },
+  {
+    id: 6,
+    question: "Apa nama sistem kontrol versi (version control) paling populer di kalangan programmer saat ini?",
+    options: [
+      { text: "SVN", correct: false },
+      { text: "Git", correct: true },
+      { text: "Mercurial", correct: false },
+      { text: "CVS", correct: false },
+      { text: "Perforce", correct: false }
+    ]
+  },
+  {
+    id: 7,
+    question: "Dari pilihan berikut, bahasa mana yang bertipe statis (statically typed)?",
+    options: [
+      { text: "JavaScript", correct: false },
+      { text: "Python", correct: false },
+      { text: "Java", correct: true },
+      { text: "PHP", correct: false },
+      { text: "Ruby", correct: false }
+    ]
+  },
+  {
+    id: 8,
+    question: "Apa fungsi utama dari 'API' dalam pengembangan software?",
+    options: [
+      { text: "Menyimpan data langsung di harddisk", correct: false },
+      { text: "Menjembatani komunikasi antar aplikasi/sistem", correct: true },
+      { text: "Mendesain tampilan antarmuka pengguna", correct: false },
+      { text: "Mengelola cache pada browser", correct: false },
+      { text: "Mengompilasi kode menjadi bahasa mesin", correct: false }
+    ]
+  },
+  {
+    id: 9,
+    question: "Simbol apa yang umum dipakai untuk komentar satu baris di JavaScript?",
+    options: [
+      { text: "<!-- -->", correct: false },
+      { text: "#", correct: false },
+      { text: "//", correct: true },
+      { text: "'''", correct: false },
+      { text: "%%", correct: false }
+    ]
+  },
+  {
+    id: 10,
+    question: "Apa yang dimaksud dengan 'looping' dalam pemrograman?",
+    options: [
+      { text: "Menyimpan variabel secara permanen", correct: false },
+      { text: "Mengulang eksekusi blok kode secara berulang", correct: true },
+      { text: "Menghapus baris kode secara otomatis", correct: false },
+      { text: "Mengunci akses ke database", correct: false },
+      { text: "Mengonversi tipe data secara paksa", correct: false }
+    ]
+  }
+];
+
+function QuizSection() {
+  const [started, setStarted] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const [questions, setQuestions] = useState([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [score, setScore] = useState(0);
+
+  const letters = ["A", "B", "C", "D", "E"];
+
+  const startQuiz = () => {
+    const shuffled = shuffleArray(quizQuestionsPool)
+      .slice(0, 5)
+      .map((q) => ({
+        ...q,
+        options: shuffleArray(q.options)
+      }));
+    setQuestions(shuffled);
+    setCurrentIndex(0);
+    setSelected(null);
+    setScore(0);
+    setFinished(false);
+    setStarted(true);
+  };
+
+  const handleSelect = (idx) => {
+    if (selected !== null) return;
+    setSelected(idx);
+    if (questions[currentIndex].options[idx].correct) {
+      setScore((s) => s + 1);
+    }
+  };
+
+  const handleNext = () => {
+    if (currentIndex + 1 < questions.length) {
+      setCurrentIndex((i) => i + 1);
+      setSelected(null);
+    } else {
+      setFinished(true);
+    }
+  };
+
+  const currentQuestion = questions[currentIndex];
+
+  return (
+    <section id="quiz" className="py-20 border-t border-slate-800/80 max-w-4xl mx-auto px-6">
+      <div className="text-center mb-10">
+        <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2">
+          <HelpCircle size={14} /> Interactive Quiz
+        </div>
+        <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+          Uji Wawasan Programming-mu
+        </h2>
+        <p className="text-slate-400 text-sm mt-3 max-w-lg mx-auto leading-relaxed">
+          5 dari 10 soal seputar dunia programmer & bahasa pemrograman dipilih secara acak. Urutan soal dan pilihan jawabannya juga selalu berbeda setiap kali kamu mencoba!
+        </p>
+      </div>
+
+      <div className="rounded-3xl border border-slate-800 bg-gradient-to-b from-[#0e131f]/90 to-[#070910]/90 backdrop-blur-xl p-8 sm:p-10 shadow-2xl shadow-black/50 relative overflow-hidden">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-2/3 h-px bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent" />
+        <div className="absolute -inset-1.5 bg-gradient-to-r from-cyan-500/10 via-transparent to-emerald-500/10 blur-2xl pointer-events-none" />
+
+        {!started && (
+          <div className="relative text-center py-8">
+            <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center">
+              <Play className="text-cyan-400" size={26} />
+            </div>
+            <h3 className="text-xl font-bold text-white mb-2">Siap Menguji Wawasanmu?</h3>
+            <p className="text-slate-400 text-sm mb-6">5 dari 10 soal pilihan ganda, dipilih & diacak setiap kali dimulai.</p>
+            <button
+              onClick={startQuiz}
+              className="hover-shine inline-flex items-center gap-2 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold px-7 py-3 rounded-xl transition-all shadow-lg shadow-cyan-500/25 hover:-translate-y-0.5 text-sm"
+            >
+              <Play size={16} /> Mulai Kuis
+            </button>
+          </div>
+        )}
+
+        {started && !finished && currentQuestion && (
+          <div className="relative">
+            <div className="flex items-center justify-between mb-6">
+              <span className="text-xs font-mono text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-3 py-1 rounded-full">
+                Soal {currentIndex + 1} / {questions.length}
+              </span>
+              <span className="text-xs font-mono text-slate-400">Skor: {score}</span>
+            </div>
+
+            <h3 className="text-lg sm:text-xl font-bold text-white mb-6 leading-relaxed">
+              {currentQuestion.question}
+            </h3>
+
+            <div className="flex flex-col gap-3 mb-6">
+              {currentQuestion.options.map((opt, idx) => {
+                const isSelected = selected === idx;
+                const isCorrectOpt = opt.correct;
+                let stateClass = "border-slate-700 bg-slate-800/50 hover:border-slate-600 hover:bg-slate-800 text-slate-200";
+                if (selected !== null) {
+                  if (isCorrectOpt) {
+                    stateClass = "border-emerald-500 bg-emerald-500/15 text-emerald-300";
+                  } else if (isSelected) {
+                    stateClass = "border-red-500 bg-red-500/15 text-red-300";
+                  } else {
+                    stateClass = "border-slate-800 bg-slate-900/40 text-slate-500";
+                  }
+                }
+                return (
+                  <button
+                    key={idx}
+                    onClick={() => handleSelect(idx)}
+                    disabled={selected !== null}
+                    className={`flex items-center gap-3 text-left px-4 py-3 rounded-xl border transition-all text-sm font-medium ${stateClass} ${selected === null ? "cursor-pointer" : "cursor-default"}`}
+                  >
+                    <span className="flex-shrink-0 w-7 h-7 rounded-lg bg-slate-950/60 border border-slate-700 flex items-center justify-center text-xs font-mono font-bold">
+                      {letters[idx]}
+                    </span>
+                    <span className="flex-1">{opt.text}</span>
+                    {selected !== null && isCorrectOpt && (
+                      <CheckCircle2 size={18} className="text-emerald-400 flex-shrink-0" />
+                    )}
+                    {selected !== null && isSelected && !isCorrectOpt && (
+                      <XCircle size={18} className="text-red-400 flex-shrink-0" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {selected !== null && (
+              <button
+                onClick={handleNext}
+                className="hover-shine w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold px-6 py-3 rounded-xl transition-all text-sm shadow-lg shadow-cyan-500/20"
+              >
+                {currentIndex + 1 < questions.length ? "Soal Berikutnya" : "Lihat Hasil"} <ChevronRight size={16} />
+              </button>
+            )}
+          </div>
+        )}
+
+        {finished && (
+          <div className="relative text-center py-6">
+            <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center">
+              <Trophy className="text-amber-400" size={26} />
+            </div>
+            <h3 className="text-2xl font-bold text-white mb-2">
+              Skor Kamu: {score} / {questions.length}
+            </h3>
+            <p className="text-slate-400 text-sm mb-6">
+              {score === questions.length
+                ? "Sempurna! Wawasan programming-mu keren banget 🔥"
+                : score >= Math.ceil(questions.length / 2)
+                ? "Lumayan! Terus asah wawasanmu 💪"
+                : "Yuk belajar lagi, coba ulangi kuisnya!"}
+            </p>
+            <button
+              onClick={startQuiz}
+              className="hover-shine inline-flex items-center gap-2 border border-cyan-500/40 bg-cyan-500/10 hover:bg-cyan-500 hover:text-slate-950 text-cyan-300 font-bold px-6 py-3 rounded-xl transition-all text-sm"
+            >
+              <RotateCcw size={16} /> Ulangi Kuis
+            </button>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function MotorBeltDemoModal({ onClose, fullAppUrl }) {
+  const [image, setImage] = useState(null);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [result, setResult] = useState(null);
+  const fileInputRef = useRef(null);
+  const cameraInputRef = useRef(null);
+
+  const handleFile = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file || result) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      setImage(ev.target.result);
+      setAnalyzing(true);
+      setTimeout(() => {
+        const isGood = Math.random() > 0.45;
+        setResult({
+          status: isGood ? "good" : "bad",
+          label: isGood ? "GOOD CONDITION" : "DEFECT / BAD",
+          confidence: (Math.random() * 15 + 82).toFixed(1)
+        });
+        setAnalyzing(false);
+      }, 1600);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  return (
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 animate-[fadeIn_0.2s_ease-out]"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-lg rounded-3xl border border-slate-700 bg-[#0d121d] p-6 sm:p-8 shadow-2xl max-h-[88vh] overflow-y-auto"
+      >
+        <div className="flex items-start justify-between gap-4 mb-5">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center">
+              <Cpu className="text-indigo-400" size={20} />
+            </div>
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-indigo-400 mb-0.5">
+                Mode Demo / Simulasi
+              </div>
+              <h3 className="font-heading text-lg sm:text-xl font-bold text-white leading-snug">
+                Motor Belt AI — Coba Deteksi
+              </h3>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="hover-shine p-2 rounded-full bg-slate-800/80 text-slate-400 hover:text-white hover:bg-slate-700 transition-colors flex-shrink-0"
+            title="Tutup (Esc)"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <p className="text-slate-400 text-xs leading-relaxed mb-5">
+          Ini pratinjau ringan langsung di portofolio (bukan model YOLOv8 asli) — dibatasi <span className="text-slate-200 font-semibold">1x scan per percobaan</span>. Untuk analisis penuh & tanpa batas memakai model asli, buka aplikasi lengkapnya.
+        </p>
+
+        {!image && (
+          <div className="grid grid-cols-2 gap-3 mb-2">
+            <button
+              onClick={() => cameraInputRef.current && cameraInputRef.current.click()}
+              className="hover-shine flex flex-col items-center justify-center gap-2 py-7 rounded-2xl border-2 border-dashed border-slate-700 hover:border-indigo-500/60 hover:bg-indigo-500/5 transition-all text-slate-300"
+            >
+              <Eye size={26} className="text-indigo-400" />
+              <span className="text-xs font-semibold">Ambil Foto (Kamera)</span>
+            </button>
+            <button
+              onClick={() => fileInputRef.current && fileInputRef.current.click()}
+              className="hover-shine flex flex-col items-center justify-center gap-2 py-7 rounded-2xl border-2 border-dashed border-slate-700 hover:border-indigo-500/60 hover:bg-indigo-500/5 transition-all text-slate-300"
+            >
+              <ExternalLink size={26} className="text-indigo-400" />
+              <span className="text-xs font-semibold">Upload dari File</span>
+            </button>
+            <input
+              ref={cameraInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={handleFile}
+              className="hidden"
+            />
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleFile}
+              className="hidden"
+            />
+          </div>
+        )}
+
+        {image && (
+          <div className="space-y-4">
+            <div className="rounded-2xl overflow-hidden border border-slate-700 bg-slate-900">
+              <img src={image} alt="Preview belt" className="w-full max-h-64 object-contain" />
+            </div>
+
+            {analyzing && (
+              <div className="flex items-center justify-center gap-3 py-4 text-sm text-slate-300">
+                <div className="w-5 h-5 rounded-full border-2 border-indigo-500 border-t-transparent animate-spin" />
+                Menganalisis gambar...
+              </div>
+            )}
+
+            {result && !analyzing && (
+              <div
+                className={`flex items-center justify-between p-4 rounded-xl border ${
+                  result.status === "good"
+                    ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-300"
+                    : "bg-red-500/10 border-red-500/40 text-red-300"
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  {result.status === "good" ? (
+                    <CheckCircle2 size={22} className="flex-shrink-0" />
+                  ) : (
+                    <XCircle size={22} className="flex-shrink-0" />
+                  )}
+                  <div>
+                    <p className="font-bold text-sm">{result.label}</p>
+                    <p className="text-xs opacity-80">Akurasi simulasi: {result.confidence}%</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {result && !analyzing && (
+              <div className="rounded-xl border border-slate-700 bg-slate-800/40 p-3.5 text-xs text-slate-400 leading-relaxed">
+                Kamu sudah memakai jatah 1x scan pada demo ini. Buka aplikasi lengkap untuk mencoba gambar lain secara bebas dengan model YOLOv8 asli.
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="flex flex-col sm:flex-row gap-3 mt-6 pt-5 border-t border-slate-800">
+          <a
+            href={fullAppUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="hover-shine flex-1 inline-flex items-center justify-center gap-2 bg-indigo-500 hover:bg-indigo-400 text-white font-bold px-5 py-3 rounded-xl transition-all text-sm shadow-lg shadow-indigo-500/25"
+          >
+            <ArrowUpRight size={16} /> Buka Aplikasi Lengkap
+          </a>
+          <button
+            onClick={onClose}
+            className="hover-shine flex-1 sm:flex-none inline-flex items-center justify-center gap-2 border border-slate-700 bg-slate-800/60 hover:bg-slate-800 text-slate-300 px-5 py-3 rounded-xl transition-all text-sm"
+          >
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function App() {
+  const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [selectedCert, setSelectedCert] = useState(null);
+  const [selectedSkill, setSelectedSkill] = useState(null);
+  const [motorBeltDemoOpen, setMotorBeltDemoOpen] = useState(false);
+  const [isWaving, setIsWaving] = useState(false);
+
+  const [visitorMessages, setVisitorMessages] = useState([]);
+  const [messagesLoading, setMessagesLoading] = useState(true);
+  const [messageForm, setMessageForm] = useState({ name: "", email: "", message: "" });
+  const [messageStatus, setMessageStatus] = useState("idle");
+
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const heroCardRef = useRef(null);
+  const [heroDims, setHeroDims] = useState({ w: 700, h: 460 });
+  const [viewportW, setViewportW] = useState(typeof window !== 'undefined' ? window.innerWidth : 1280);
+
+  useEffect(() => {
+    if (!heroCardRef.current) return undefined;
+    const el = heroCardRef.current;
+    const ro = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (entry) {
+        const { width, height } = entry.contentRect;
+        setHeroDims({ w: width, h: height });
+      }
+    });
+    ro.observe(el);
+    const onResize = () => setViewportW(window.innerWidth);
+    window.addEventListener('resize', onResize);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', onResize);
+    };
+  }, []);
+
+  const heroMinHeight = Math.max(heroDims.h + 180, 560);
+  const githubUrl = "https://github.com/Pyyy12";
+  const linkedinUrl = "https://www.linkedin.com/in/zulfan-lutfiansyah-b1152128b?utm_source=share_via&utm_content=profile&utm_medium=member_android";
+  const instagramUrl = "https://www.instagram.com/lutfiansyahz_?igsh=MWRia3ZidnBxb3l0Ng==";
+  const motorBeltAppUrl = "http://localhost:5000";
+  const contactEmail = "zulfanlutfiansyah212@gmail.com";
+  const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${contactEmail}&su=${encodeURIComponent(
+    "Halo Zulfan, Saya Ingin Berdiskusi"
+  )}&body=${encodeURIComponent("Halo Zulfan,\n\nSaya menghubungi lewat portofolio kamu untuk membicarakan...\n\n")}`;
+
+  const maskName = (name) => {
+    const trimmed = (name || "").trim();
+    if (!trimmed) return "Anonim";
+    return trimmed
+      .split(/\s+/)
+      .map((w) => (w.length > 1 ? `${w[0]}***${w[w.length - 1]}` : `${w[0]}***`))
+      .join(" ");
+  };
+
+  useEffect(() => {
+    fetch("http://localhost/portfolio-api/messages.php")
+      .then((res) => res.json())
+      .then((data) => {
+        setVisitorMessages(Array.isArray(data) ? data : []);
+        setMessagesLoading(false);
+      })
+      .catch((err) => {
+        console.warn("API Laragon (messages) belum aktif, memuat data cadangan:", err);
+        setVisitorMessages([
+          {
+            id: 1,
+            name: maskName("Rangga Saputra"),
+            message: "Portofolionya keren banget, animasi avatarnya niat! Semoga makin sukses ya Zulfan 🔥",
+            created_at: "2026-08-18 10:12:00"
+          },
+          {
+            id: 2,
+            name: maskName("Amelia Putri"),
+            message: "Kuisnya seru, dan project deteksi motor belt-nya menarik. Nice work!",
+            created_at: "2026-08-19 20:45:00"
+          }
+        ]);
+        setMessagesLoading(false);
+      });
+  }, []);
+
+  const handleMessageSubmit = async (e) => {
+    e.preventDefault();
+    if (!messageForm.name.trim() || !messageForm.email.trim() || !messageForm.message.trim()) return;
+
+    setMessageStatus("sending");
+    try {
+      const res = await fetch("http://localhost/portfolio-api/messages.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(messageForm)
+      });
+      if (!res.ok) throw new Error("Gagal mengirim");
+      const result = await res.json();
+      const saved = result.data || {
+        id: Date.now(),
+        name: maskName(messageForm.name),
+        message: messageForm.message,
+        created_at: new Date().toISOString()
+      };
+      setVisitorMessages((prev) => [saved, ...prev]);
+      setMessageForm({ name: "", email: "", message: "" });
+      setMessageStatus("success");
+    } catch (err) {
+      console.warn("API Laragon (messages) belum aktif, menyimpan sementara di sisi klien:", err);
+      setVisitorMessages((prev) => [
+        {
+          id: Date.now(),
+          name: maskName(messageForm.name),
+          message: messageForm.message,
+          created_at: new Date().toISOString(),
+          isLocalPreview: true
+        },
+        ...prev
+      ]);
+      setMessageForm({ name: "", email: "", message: "" });
+      setMessageStatus("success");
+    }
+  };
+
+  const handleMouseMove = (e) => {
+    const { clientX, clientY } = e;
+    const { innerWidth, innerHeight } = window;
+    const x = (clientX / innerWidth - 0.5) * 18;
+    const y = (clientY / innerHeight - 0.5) * -18;
+    setMousePos({ x, y });
+  };
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setSelectedCert(null);
+        setSelectedSkill(null);
+        setMotorBeltDemoOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  useEffect(() => {
+    fetch('http://localhost/portfolio-api/projects.php')
+      .then((res) => res.json())
+      .then((data) => {
+        setProjects(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.warn('API Laragon belum aktif, memuat data cadangan:', err);
+        setProjects([
+          {
+            id: 1,
+            title: "Industrial PPC & Telemetry Dashboard",
+            category: "Industrial Systems",
+            description: "Sistem monitoring lini produksi real-time dan tracking output mesin manufaktur berpresisi tinggi.",
+            tech_stack: ["React", "Laravel", "MySQL", "TailwindCSS"],
+            github_url: githubUrl,
+            demo_url: "#"
+          },
+          {
+            id: 2,
+            title: "Defect Detection Vision System",
+            category: "Computer Vision / AI",
+            description: "Pipeline inspeksi otomatis komponen otomotif menggunakan integrasi model YOLO dan web dashboard.",
+            tech_stack: ["Python", "FastAPI", "React", "OpenCV"],
+            github_url: githubUrl,
+            demo_url: "",
+            hasLiveDemo: true
+          },
+          {
+            id: 3,
+            title: "RFID Attendance & Academic System",
+            category: "Web App",
+            description: "Sistem absensi berbasis sensor RFID terintegrasi komputasi data presensi dan analitik presisi.",
+            tech_stack: ["React", "PHP", "MySQL", "TailwindCSS"],
+            github_url: githubUrl,
+            demo_url: "#"
+          }
+        ]);
+        setLoading(false);
+      });
+  }, []);
+
+  return (
+    <div 
+      onMouseMove={handleMouseMove}
+      className="min-h-screen bg-[#07080d] text-slate-100 selection:bg-emerald-400 selection:text-black font-sans relative overflow-x-hidden"
+    >
+      {/* Starfield & Space Glows */}
+      <div className="fixed inset-0 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:28px_28px] opacity-30 pointer-events-none" />
+      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[850px] h-[450px] bg-gradient-to-b from-indigo-500/15 via-emerald-500/10 to-transparent blur-[160px] pointer-events-none rounded-full" />
+      <div className="fixed top-1/2 -right-40 w-[500px] h-[500px] bg-cyan-500/10 blur-[170px] pointer-events-none rounded-full" />
+
+      {/* Shooting Star */}
+      <div className="fixed top-12 left-10 w-28 h-[1.5px] bg-gradient-to-r from-transparent via-emerald-400 to-white -rotate-45 opacity-60 animate-[shootingStar_9s_infinite_linear] pointer-events-none" />
+
+      {/* Floating Island Navigation Header */}
+      <header className="fixed top-5 left-0 w-full z-50 px-4 sm:px-6 pointer-events-none flex justify-center">
+        <nav className="pointer-events-auto flex items-center justify-between gap-2 sm:gap-4 px-4 py-2.5 rounded-full border border-slate-700/70 bg-[#0b0e17]/85 backdrop-blur-2xl shadow-2xl shadow-black/90 max-w-5xl w-full transition-all duration-300">
+          <a href="#hero" className="flex items-center gap-2.5 pl-2 group">
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+            </span>
+            <span className="font-heading text-sm font-bold text-white tracking-wide">
+              Pyyy12<span className="text-emerald-400 font-mono">.dev</span>
+            </span>
+          </a>
+
+          {/* Desktop Navigation */}
+          <div className="hidden lg:flex items-center gap-1 bg-slate-900/70 p-1 rounded-full border border-slate-800">
+            <a href="#about" className="hover-shine flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
+              <User size={13} className="text-emerald-400" />
+              <span>Profile</span>
+            </a>
+            <a href="#skills" className="hover-shine flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
+              <Wrench size={13} className="text-cyan-400" />
+              <span>Skills 3D</span>
+            </a>
+            <a href="#experience" className="hover-shine flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
+              <Briefcase size={13} className="text-indigo-400" />
+              <span>Journey</span>
+            </a>
+            <a href="#projects" className="hover-shine flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
+              <Boxes size={13} className="text-amber-400" />
+              <span>Projects</span>
+            </a>
+            <a href="#certificates" className="hover-shine flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
+              <Award size={13} className="text-pink-400" />
+              <span>Certificates</span>
+            </a>
+            <a href="#quiz" className="hover-shine flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
+              <HelpCircle size={13} className="text-cyan-300" />
+              <span>Quiz</span>
+            </a>
+            <a href="#contact" className="hover-shine flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
+              <Send size={13} className="text-rose-400" />
+              <span>Contact</span>
+            </a>
+          </div>
+
+          {/* Social Links */}
+          <div className="hidden sm:flex items-center gap-2">
+            <a
+              href={instagramUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="hover-shine inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-pink-600/20 hover:bg-gradient-to-tr hover:from-amber-400 hover:via-pink-600 hover:to-purple-600 text-pink-400 hover:text-white text-xs font-semibold border border-pink-500/40 transition-all shadow-sm"
+              title="Instagram Profile"
+            >
+              <TechIcons.Instagram />
+              <span className="hidden md:inline">Instagram</span>
+            </a>
+            <a
+              href={linkedinUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="hover-shine inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-600/20 hover:bg-blue-600 text-blue-400 hover:text-white text-xs font-semibold border border-blue-500/40 transition-all shadow-sm"
+              title="LinkedIn Profile"
+            >
+              <TechIcons.LinkedIn />
+              <span className="hidden md:inline">LinkedIn</span>
+            </a>
+            <a
+              href={githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="hover-shine inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-800/90 hover:bg-emerald-500 hover:text-black text-slate-200 text-xs font-semibold border border-slate-700 transition-all shadow-sm"
+              title="GitHub Profile"
+            >
+              <Code2 size={14} />
+              <span className="hidden md:inline">GitHub</span>
+            </a>
+          </div>
+
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="hover-shine lg:hidden p-1.5 rounded-full bg-slate-800 text-slate-300 hover:text-white"
+            aria-label="Toggle Navigation"
+          >
+            {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
+        </nav>
+      </header>
+
+      {/* Mobile Drawer */}
+      {mobileMenuOpen && (
+        <div className="fixed top-20 left-4 right-4 z-40 p-5 rounded-2xl border border-slate-800 bg-[#0c1017]/95 backdrop-blur-2xl lg:hidden shadow-2xl flex flex-col gap-2.5">
+          <a href="#about" onClick={() => setMobileMenuOpen(false)} className="hover-shine flex items-center gap-3 px-4 py-2 rounded-xl text-sm text-slate-200 hover:bg-slate-800">
+            <User size={15} className="text-emerald-400" /> Profile & Bio
+          </a>
+          <a href="#skills" onClick={() => setMobileMenuOpen(false)} className="hover-shine flex items-center gap-3 px-4 py-2 rounded-xl text-sm text-slate-200 hover:bg-slate-800">
+            <Wrench size={15} className="text-cyan-400" /> Skills 3D Orbit
+          </a>
+          <a href="#experience" onClick={() => setMobileMenuOpen(false)} className="hover-shine flex items-center gap-3 px-4 py-2 rounded-xl text-sm text-slate-200 hover:bg-slate-800">
+            <Briefcase size={15} className="text-indigo-400" /> Experience Tree
+          </a>
+          <a href="#projects" onClick={() => setMobileMenuOpen(false)} className="hover-shine flex items-center gap-3 px-4 py-2 rounded-xl text-sm text-slate-200 hover:bg-slate-800">
+            <Boxes size={15} className="text-amber-400" /> Selected Works
+          </a>
+          <a href="#certificates" onClick={() => setMobileMenuOpen(false)} className="hover-shine flex items-center gap-3 px-4 py-2 rounded-xl text-sm text-slate-200 hover:bg-slate-800">
+            <Award size={15} className="text-pink-400" /> Certificates
+          </a>
+          <a href="#quiz" onClick={() => setMobileMenuOpen(false)} className="hover-shine flex items-center gap-3 px-4 py-2 rounded-xl text-sm text-slate-200 hover:bg-slate-800">
+            <HelpCircle size={15} className="text-cyan-300" /> Quiz
+          </a>
+          <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="hover-shine flex items-center gap-3 px-4 py-2 rounded-xl text-sm text-slate-200 hover:bg-slate-800">
+            <Send size={15} className="text-rose-400" /> Contact
+          </a>
+          <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800">
+            <a
+              href={instagramUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="hover-shine flex items-center justify-center gap-1.5 py-2 rounded-xl bg-pink-600/30 border border-pink-500/40 text-pink-300 text-xs font-bold"
+            >
+              <TechIcons.Instagram />
+            </a>
+            <a
+              href={linkedinUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="hover-shine flex items-center justify-center gap-1.5 py-2 rounded-xl bg-blue-600/30 border border-blue-500/40 text-blue-300 text-xs font-bold"
+            >
+              <TechIcons.LinkedIn />
+            </a>
+            <a
+              href={githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="hover-shine flex items-center justify-center gap-1.5 py-2 rounded-xl bg-emerald-500 text-black text-xs font-bold"
+            >
+              <Code2 size={15} />
+            </a>
+          </div>
+        </div>
+      )}
+
+      {/* 3D Cyber-Space Hero Section */}
+      <section 
+        id="hero"
+        style={{ minHeight: `${heroMinHeight}px` }}
+        className="pt-36 sm:pt-44 pb-16 max-w-6xl mx-auto px-6 relative perspective-1000 flex flex-col items-center justify-center"
+      >
+        <div 
+          style={{
+            transform: `rotateY(${mousePos.x}deg) rotateX(${mousePos.y}deg)`,
+            transition: 'transform 0.15s ease-out'
+          }}
+          className="relative z-10 w-full max-w-3xl preserve-3d flex items-center justify-center"
+        >
+          <OrbitSkillsRing dims={heroDims} viewportW={viewportW} />
+
+          <div className="absolute -inset-1.5 bg-gradient-to-r from-emerald-500 via-cyan-500 to-indigo-500 rounded-3xl blur-xl opacity-30 animate-pulse-aura" />
+          <div className="absolute -inset-px bg-gradient-to-b from-white/15 via-transparent to-transparent rounded-3xl pointer-events-none" />
+
+          <div ref={heroCardRef} className="relative w-full p-8 sm:p-14 rounded-3xl border border-slate-700/80 bg-gradient-to-b from-[#0e131f]/95 via-[#0a0d17]/95 to-[#070910]/95 backdrop-blur-2xl shadow-2xl shadow-black/60 text-center overflow-hidden">
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-2/3 h-px bg-gradient-to-r from-transparent via-amber-300/40 to-transparent" />
+            
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-xs font-mono mb-6 shadow-inner">
+              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
+              <span>Full-Stack Engineer & Industrial IoT</span>
+            </div>
+
+            <h1 className="font-heading text-4xl sm:text-7xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white via-slate-100 to-slate-400 mb-3">
+              MY PORTFOLIO
+            </h1>
+            
+            <div className="text-lg sm:text-2xl font-bold text-emerald-400 tracking-wide mb-4">
+              Software Engineer & AI Enthusiast
+            </div>
+
+            <p className="text-sm sm:text-base text-slate-400 max-w-xl mx-auto leading-relaxed mb-8">
+              Membangun sistem web modular, pipeline integrasi database performa tinggi, dan inferensi visi komputer industri.
+            </p>
+
+            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+              <a
+                href="#about"
+                className="hover-shine inline-flex items-center gap-2 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold px-6 py-3 rounded-xl transition-all shadow-lg shadow-emerald-500/25 hover:-translate-y-0.5 text-sm"
+              >
+                Tentang Saya <ChevronRight size={16} />
+              </a>
+              <a
+                href={instagramUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="hover-shine inline-flex items-center gap-2 border border-pink-500/40 bg-pink-600/10 hover:bg-gradient-to-tr hover:from-amber-400 hover:via-pink-600 hover:to-purple-600 text-pink-300 hover:text-white px-5 py-3 rounded-xl transition-all text-sm font-semibold hover:-translate-y-0.5"
+              >
+                <TechIcons.Instagram /> Instagram
+              </a>
+              <a
+                href={linkedinUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="hover-shine inline-flex items-center gap-2 border border-blue-500/40 bg-blue-600/10 hover:bg-blue-600 text-blue-300 hover:text-white px-5 py-3 rounded-xl transition-all text-sm font-semibold hover:-translate-y-0.5"
+              >
+                <TechIcons.LinkedIn /> LinkedIn
+              </a>
+              <a
+                href={githubUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="hover-shine inline-flex items-center gap-2 border border-slate-700 bg-slate-800/60 hover:bg-slate-800 text-slate-200 px-5 py-3 rounded-xl transition-all text-sm font-mono hover:-translate-y-0.5"
+              >
+                <Code2 size={16} className="text-emerald-400" /> GitHub
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* About & Profile Section */}
+      <section id="about" className="py-20 border-t border-slate-800/80 max-w-6xl mx-auto px-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          
+          {/* Avatar Profile Card */}
+          <div className="lg:col-span-5 flex flex-col items-center justify-center">
+            <div 
+              onMouseEnter={() => setIsWaving(true)}
+              onMouseLeave={() => setIsWaving(false)}
+              onClick={() => setIsWaving(!isWaving)}
+              className="relative group cursor-pointer"
+            >
+              <div className="absolute -inset-1.5 bg-gradient-to-tr from-yellow-400 via-pink-500 via-purple-600 to-cyan-400 rounded-3xl blur-md opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500" />
+              
+              <div className="relative w-64 h-84 sm:w-72 sm:h-96 rounded-3xl bg-[#0b0e17] border-2 border-slate-700/80 p-3 overflow-hidden flex flex-col items-center justify-between shadow-2xl">
+                
+                {/* Layer 1: Foto Profil Utama Pria */}
+                <div className={`w-full h-5/6 rounded-2xl overflow-hidden border border-slate-700/50 relative bg-[#0f1422] flex items-center justify-center transition-all duration-500 ${
+                  isWaving ? 'opacity-0 scale-95 pointer-events-none' : 'opacity-100 scale-100'
+                }`}>
+                  <img
+                    src="./public/zulfanlutfi.png"
+                    alt="Zulfan Lutfiansyah"
+                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e17] via-transparent to-transparent flex flex-col justify-end p-3 pointer-events-none">
+                    <span className="text-[11px] font-mono text-emerald-400 flex items-center gap-1.5">
+                      <Sparkles size={12} /> Arahkan Kursor / Sentuh Foto
+                    </span>
+                  </div>
+                </div>
+
+                {/* Layer 2: Video Animasi.mp4 dari Public Folder */}
+                <div className={`absolute inset-3 bottom-14 rounded-2xl overflow-hidden border-2 border-pink-500/70 bg-[#0d1322] flex flex-col items-center justify-between p-2.5 transition-all duration-500 shadow-2xl ${
+                  isWaving ? 'opacity-100 scale-100' : 'opacity-0 scale-105 pointer-events-none'
+                }`}>
+                  <div className="px-4 py-1.5 rounded-full bg-gradient-to-r from-pink-500 to-purple-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-pink-500/40 backdrop-blur-md animate-bounce z-10">
+                    <MessageSquare size={13} />
+                    <span>Hai! Senang Bertemu Kamu 👋</span>
+                  </div>
+
+                  {/* Video Player - Picture in Picture dimatikan */}
+                  <div className="relative w-full flex-1 flex items-center justify-center my-0.5 overflow-hidden rounded-xl bg-black/40">
+                    <video
+                      src="/Animasi.mp4"
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      disablePictureInPicture
+                      controlsList="nodownload nofullscreen noremoteplayback"
+                      className="w-full h-full object-cover rounded-xl pointer-events-none"
+                    />
+                  </div>
+
+                  <div className="w-full text-center pt-1 border-t border-white/10 flex items-center justify-between text-xs font-mono z-10">
+                    <span className="font-bold text-pink-300 flex items-center gap-1">
+                      @zulfanlutfiansyah <CheckCircle2 size={13} className="text-cyan-400 inline" />
+                    </span>
+                    <span className="text-[10px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                      Video Live
+                    </span>
+                  </div>
+                </div>
+
+                {/* Card Footer Bar */}
+                <div className="w-full py-2 flex items-center justify-between px-2 text-xs font-mono">
+                  <span className="text-white font-bold flex items-center gap-1">
+                    Zulfan Lutfiansyah <CheckCircle2 size={13} className="text-cyan-400 inline" />
+                  </span>
+                  <span className="text-emerald-400 flex items-center gap-1">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" /> Online
+                  </span>
+                </div>
+              </div>
+            </div>
+            <span className="text-[11px] font-mono text-slate-500 mt-3">
+              💡 Arahkan kursor atau sentuh foto untuk animasi sapaan
+            </span>
+          </div>
+
+          {/* Bio & Intro Details */}
+            <div className="lg:col-span-7">
+              <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-emerald-400 mb-3">
+                <Sparkles size={13} /> Introduction
+              </div>
+              <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-5 leading-tight">
+                Halo, Saya Zulfan Lutfiansyah.
+              </h2>
+              <p className="text-slate-300 text-sm sm:text-base leading-relaxed mb-4">
+                Mahasiswa Sistem Informasi Industri Otomotif di Politeknik STMI Jakarta yang saat ini sedang menjalani <em>Internship</em> di PT Gemala Kempa Daya pada Divisi IT sebagai <em>Full-Stack Developer</em>. Memiliki minat mendalam pada rekayasa perangkat lunak skala penuh, integrasi database industri, serta pengembangan sistem berbasis <em>Computer Vision</em> dan IoT.
+              </p>
+              <p className="text-slate-400 text-sm leading-relaxed mb-8">
+                Terbiasa membangun antarmuka web modern dengan React JS & Tailwind, backend andal dengan Laravel/PHP dan MySQL di Laragon, serta implementasi automasi alur kerja industri.
+              </p>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 font-mono text-xs mb-6">
+                <div className="p-3.5 rounded-xl border border-slate-800 bg-slate-900/60">
+                  <div className="text-slate-400 text-[10px] uppercase">Domisili</div>
+                  <div className="text-white font-semibold flex items-center gap-1 mt-0.5"><MapPin size={12} className="text-emerald-400" /> Jakarta, ID</div>
+                </div>
+                <div className="p-3.5 rounded-xl border border-slate-800 bg-slate-900/60">
+                  <div className="text-slate-400 text-[10px] uppercase">Fokus Bidang</div>
+                  <div className="text-white font-semibold mt-0.5">Full-Stack & AI</div>
+                </div>
+                <div className="p-3.5 rounded-xl border border-slate-800 bg-slate-900/60 col-span-2 sm:col-span-1">
+                  <div className="text-slate-400 text-[10px] uppercase">Database Engine</div>
+                  <div className="text-emerald-400 font-semibold mt-0.5">MySQL / Laragon</div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 flex-wrap">
+                <a
+                  href={instagramUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover-shine inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-pink-600/20 border border-pink-500/40 text-pink-300 hover:bg-gradient-to-tr hover:from-amber-400 hover:via-pink-600 hover:to-purple-600 hover:text-white transition-all text-xs font-semibold"
+                >
+                  <TechIcons.Instagram /> Instagram
+                </a>
+                <a
+                  href={linkedinUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover-shine inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600/20 border border-blue-500/40 text-blue-300 hover:bg-blue-600 hover:text-white transition-all text-xs font-semibold"
+                >
+                  <TechIcons.LinkedIn /> Profil LinkedIn
+                </a>
+                <a
+                  href={githubUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover-shine inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 hover:text-white transition-all text-xs font-mono"
+                >
+                  <Code2 size={14} /> Profil GitHub
+                </a>
+              </div>
+            </div>
+        </div>
+      </section>
+
+      {/* Infinite Marquee Tech Stack */}
+      <section id="skills" className="py-16 border-y border-slate-800/80 bg-slate-950/60 relative overflow-hidden">
+        <div className="absolute left-0 top-0 bottom-0 w-24 sm:w-48 bg-gradient-to-r from-[#07080d] to-transparent z-20 pointer-events-none" />
+        <div className="absolute right-0 top-0 bottom-0 w-24 sm:w-48 bg-gradient-to-l from-[#07080d] to-transparent z-20 pointer-events-none" />
+
+        <div className="max-w-6xl mx-auto px-6 mb-8 flex items-center justify-between">
+          <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-emerald-400">
+            <Sparkles size={14} /> Full Active Stack
+          </div>
+          <span className="text-xs font-mono text-slate-500 hidden sm:inline">Klik kartu untuk lihat detail & contoh kode</span>
+        </div>
+
+        <div className="flex overflow-hidden py-2">
+          <div className="animate-marquee gap-4 pr-4">
+            {[...marqueeList1, ...marqueeList1, ...marqueeList1].map((item, idx) => {
+              const Icon = item.Icon;
+              return (
+                <button
+                  key={idx}
+                  onClick={() => setSelectedSkill(item.name)}
+                  className={`hover-shine flex items-center gap-3.5 px-4 py-3 rounded-xl border border-slate-800/90 bg-[#0d121c] ${item.border} hover:-translate-y-1 hover:shadow-lg transition-all duration-300 shadow-md min-w-[210px] cursor-pointer text-left`}
+                >
+                  <div className="p-2 rounded-lg bg-slate-800/90 flex items-center justify-center">
+                    <Icon />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-white">{item.name}</h3>
+                    <p className="text-[11px] font-mono text-slate-400">{item.role}</p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="flex overflow-hidden py-2 mt-2">
+          <div className="animate-marquee-reverse gap-4 pr-4">
+            {[...marqueeList2, ...marqueeList2, ...marqueeList2].map((item, idx) => {
+              const Icon = item.Icon;
+              return (
+                <button
+                  key={idx}
+                  onClick={() => setSelectedSkill(item.name)}
+                  className={`hover-shine flex items-center gap-3.5 px-4 py-3 rounded-xl border border-slate-800/90 bg-[#0d121c] ${item.border} hover:-translate-y-1 hover:shadow-lg transition-all duration-300 shadow-md min-w-[210px] cursor-pointer text-left`}
+                >
+                  <div className="p-2 rounded-lg bg-slate-800/90 flex items-center justify-center">
+                    <Icon />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-white">{item.name}</h3>
+                    <p className="text-[11px] font-mono text-slate-400">{item.role}</p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Experience Tree */}
+      <section id="experience" className="py-24 max-w-6xl mx-auto px-6 relative">
+        <div className="text-center max-w-xl mx-auto mb-20">
+          <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-emerald-400 mb-2">
+            <Briefcase size={13} /> Career & Journey
+          </div>
+          <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Experience Tree</h2>
+          <p className="text-slate-400 text-sm mt-2">Rekam jejak pengalaman profesional, riset, dan organisasi.</p>
+        </div>
+
+        <div className="relative">
+          <div className="absolute left-4 md:left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-emerald-500 via-cyan-500 to-slate-800 -translate-x-1/2 overflow-hidden rounded-full">
+            <div className="absolute left-0 w-full h-32 bg-gradient-to-b from-transparent via-white/80 to-transparent animate-timeline-glow" />
+          </div>
+
+          <div className="space-y-12 md:space-y-16">
+            {experienceData.map((exp, index) => (
+              <ExperienceItem key={index} exp={exp} index={index} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Certificates Section */}
+      <section id="certificates" className="py-20 border-t border-slate-800/80 max-w-6xl mx-auto px-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+          <div>
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-pink-400 mb-2">
+              <Award size={13} /> Credentials & Licenses
+            </div>
+            <h2 className="font-heading text-2xl sm:text-3xl font-bold text-white tracking-tight">Sertifikat Kompetensi</h2>
+            <p className="text-xs font-mono text-slate-400 mt-1">Klik salah satu sertifikat untuk melihat pratinjau dokumen</p>
+          </div>
+          <span className="text-xs font-mono text-emerald-400 flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-lg w-fit">
+            <CheckCircle2 size={14} /> Terverifikasi Resmi
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {certificatesData.map((cert) => (
+            <div
+              key={cert.id}
+              onClick={() => setSelectedCert(cert)}
+              className="p-6 rounded-2xl border border-slate-800 bg-[#0c1018] hover:border-pink-500/50 hover:shadow-xl hover:shadow-pink-500/10 hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between cursor-pointer group relative overflow-hidden"
+            >
+              <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                <span className="flex items-center gap-1 text-[11px] font-mono text-pink-400 bg-pink-500/10 px-2.5 py-1 rounded-lg border border-pink-500/20">
+                  <Eye size={12} /> Buka Pratinjau
+                </span>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between text-xs font-mono text-slate-400 mb-4">
+                  <span className="px-2.5 py-1 rounded bg-pink-500/10 text-pink-400 border border-pink-500/20">
+                    {cert.tag}
+                  </span>
+                  <span>{cert.year}</span>
+                </div>
+
+                <div className="w-12 h-12 rounded-xl bg-slate-800/80 border border-slate-700/60 flex items-center justify-center text-pink-400 mb-4 group-hover:scale-110 group-hover:bg-pink-500/10 transition-all">
+                  <Award size={24} />
+                </div>
+
+                <h3 className="text-base font-bold text-white mb-2 leading-snug group-hover:text-pink-300 transition-colors">
+                  {cert.title}
+                </h3>
+                <p className="text-xs text-slate-400 font-mono mb-4">
+                  Penerbit: {cert.issuer}
+                </p>
+              </div>
+
+              <div className="pt-4 border-t border-slate-800/80 flex items-center justify-between text-[11px] font-mono text-slate-400">
+                <span>ID: {cert.code}</span>
+                <span className="text-emerald-400 flex items-center gap-1"><CheckCircle2 size={12} /> Valid</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Certificate Modal Lightbox */}
+      {selectedCert && (
+        <div 
+          onClick={() => setSelectedCert(null)}
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 animate-[fadeIn_0.2s_ease-out]"
+        >
+          <div 
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-3xl rounded-3xl border border-slate-700 bg-[#0d121d] p-6 sm:p-8 shadow-2xl overflow-hidden flex flex-col gap-6"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-pink-400 mb-1">
+                  <Award size={13} /> {selectedCert.tag} • {selectedCert.year}
+                </div>
+                <h3 className="text-xl sm:text-2xl font-bold text-white leading-snug">
+                  {selectedCert.title}
+                </h3>
+                <p className="text-xs font-mono text-slate-400 mt-1">
+                  Penerbit: {selectedCert.issuer} | ID Kredensial: {selectedCert.code}
+                </p>
+              </div>
+              <button
+                onClick={() => setSelectedCert(null)}
+                className="hover-shine p-2 rounded-full bg-slate-800/80 text-slate-400 hover:text-white hover:bg-slate-700 transition-colors"
+                title="Tutup (Esc)"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="w-full h-64 sm:h-96 rounded-2xl overflow-hidden border border-slate-700 bg-slate-900 relative flex items-center justify-center group">
+              <img
+                src={selectedCert.image}
+                alt={selectedCert.title}
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <span className="text-xs font-mono text-emerald-400 flex items-center gap-1.5">
+                <CheckCircle2 size={15} /> Kredensial Terotentikasi Resmi
+              </span>
+              <div className="flex items-center gap-3">
+                <a
+                  href={selectedCert.image}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover-shine inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-colors"
+                >
+                  <ExternalLink size={14} /> Buka Tab Baru
+                </a>
+                <button
+                  onClick={() => setSelectedCert(null)}
+                  className="hover-shine px-5 py-2 rounded-xl bg-pink-500 hover:bg-pink-400 text-black text-xs font-bold transition-colors"
+                >
+                  Tutup
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Skill Detail Modal */}
+      {selectedSkill && skillDetails[selectedSkill] && (
+        <div
+          onClick={() => setSelectedSkill(null)}
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 animate-[fadeIn_0.2s_ease-out]"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-2xl rounded-3xl border border-slate-700 bg-[#0d121d] p-6 sm:p-8 shadow-2xl overflow-hidden flex flex-col gap-6 max-h-[85vh] overflow-y-auto"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-xl bg-slate-800/90 border border-slate-700/60 flex items-center justify-center">
+                  {(() => {
+                    const allSkills = [...marqueeList1, ...marqueeList2];
+                    const found = allSkills.find((s) => s.name === selectedSkill);
+                    const Icon = found ? found.Icon : null;
+                    return Icon ? <Icon /> : null;
+                  })()}
+                </div>
+                <div>
+                  <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-cyan-400 mb-0.5">
+                    <Code2 size={13} /> Tech Insight
+                  </div>
+                  <h3 className="font-heading text-xl sm:text-2xl font-bold text-white leading-snug">
+                    {selectedSkill}
+                  </h3>
+                </div>
+              </div>
+              <button
+                onClick={() => setSelectedSkill(null)}
+                className="hover-shine p-2 rounded-full bg-slate-800/80 text-slate-400 hover:text-white hover:bg-slate-700 transition-colors flex-shrink-0"
+                title="Tutup (Esc)"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <p className="text-slate-300 text-sm leading-relaxed">
+              {skillDetails[selectedSkill].description}
+            </p>
+
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-emerald-400 mb-2.5">
+                <Terminal size={13} /> Contoh Implementasi
+              </div>
+              <CodeBlock
+                code={skillDetails[selectedSkill].code}
+                fileName={skillDetails[selectedSkill].fileName}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Quiz Interaktif */}
+      <QuizSection />
+
+      {/* Demo Motor Belt AI */}
+      {motorBeltDemoOpen && (
+        <MotorBeltDemoModal onClose={() => setMotorBeltDemoOpen(false)} fullAppUrl={motorBeltAppUrl} />
+      )}
+
+      {/* Projects Showcase */}
+      <section id="projects" className="py-20 border-t border-slate-800/80 max-w-6xl mx-auto px-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+          <div>
+            <div className="text-xs font-mono uppercase tracking-widest text-emerald-400 mb-2">Showcase</div>
+            <h2 className="font-heading text-2xl sm:text-3xl font-bold text-white tracking-tight">Katalog Proyek Terpilih</h2>
+          </div>
+          <span className="text-xs font-mono text-slate-400 bg-slate-800/50 border border-slate-700/60 px-3 py-1.5 rounded-lg w-fit">
+            Terhubung MySQL Laragon
+          </span>
+        </div>
+
+        {loading ? (
+          <div className="py-20 text-center text-slate-500 font-mono text-sm">
+            Memuat data proyek langsung dari Laragon MySQL...
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {projects.map((item) => (
+              <div
+                key={item.id}
+                className="group p-7 rounded-2xl border border-slate-800 bg-[#0c1017] hover:border-slate-600 hover:shadow-2xl hover:shadow-black/50 transition-all duration-300 flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between text-xs font-mono text-slate-400 mb-3">
+                    <span className="text-emerald-400 font-semibold px-2.5 py-1 rounded bg-emerald-500/10 border border-emerald-500/20">
+                      {item.category}
+                    </span>
+                    <div className="flex items-center gap-3">
+                      {item.github_url && (
+                        <a
+                          href={item.github_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="hover:text-white transition-colors p-1"
+                          title="Lihat Source Code di GitHub"
+                        >
+                          <Code2 size={18} />
+                        </a>
+                      )}
+                      {item.demo_url && (
+                        <a
+                          href={item.demo_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="hover:text-white transition-colors p-1"
+                          title="Lihat Demo Langsung"
+                        >
+                          <ArrowUpRight size={18} />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                  <h3 className="text-xl font-bold text-white mb-3 group-hover:text-emerald-400 transition-colors">
+                    {item.title}
+                  </h3>
+                  <p className="text-slate-400 text-sm leading-relaxed mb-6">
+                    {item.description}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2 pt-5 border-t border-slate-800 mb-4">
+                  {item.tech_stack?.map((tech, i) => (
+                    <span
+                      key={i}
+                      className="px-3 py-1 rounded-md bg-slate-800 text-slate-300 text-xs font-mono border border-slate-700/50"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+
+                {item.hasLiveDemo && (
+                  <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
+                    <button
+                      onClick={() => setMotorBeltDemoOpen(true)}
+                      className="hover-shine flex-1 inline-flex items-center justify-center gap-2 bg-indigo-500 hover:bg-indigo-400 text-white font-bold px-4 py-2.5 rounded-xl transition-all text-xs shadow-md shadow-indigo-500/25"
+                    >
+                      <Cpu size={15} /> Coba Demo Interaktif
+                    </button>
+                    <a
+                      href={motorBeltAppUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="hover-shine flex-1 inline-flex items-center justify-center gap-2 border border-slate-700 bg-slate-800/60 hover:bg-slate-800 text-slate-200 px-4 py-2.5 rounded-xl transition-all text-xs font-semibold"
+                    >
+                      <ArrowUpRight size={15} /> Buka Aplikasi Lengkap
+                    </a>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Contact Section */}
+      <section id="contact" className="py-20 border-t border-slate-800/80 max-w-6xl mx-auto px-6">
+        <div className="p-8 sm:p-12 rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900/60 to-slate-950/80 flex flex-col md:flex-row items-start md:items-center justify-between gap-8 relative overflow-hidden">
+          <div className="max-w-xl">
+            <h3 className="font-heading text-2xl sm:text-3xl font-black text-white mb-3">Siap berkolaborasi dalam proyek baru?</h3>
+            <p className="text-slate-400 text-sm sm:text-base leading-relaxed">
+              Terbuka untuk kolaborasi pengembangan full-stack web, integrasi database, dan sistem cerdas otomasi.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href={instagramUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="hover-shine inline-flex items-center gap-2 border border-pink-500/40 bg-pink-600/20 hover:bg-gradient-to-tr hover:from-amber-400 hover:via-pink-600 hover:to-purple-600 text-pink-200 hover:text-white font-medium px-5 py-3 rounded-xl transition-all text-sm"
+            >
+              <TechIcons.Instagram /> Instagram
+            </a>
+            <a
+              href={linkedinUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="hover-shine inline-flex items-center gap-2 border border-blue-500/40 bg-blue-600/20 hover:bg-blue-600 text-blue-200 hover:text-white font-medium px-5 py-3 rounded-xl transition-all text-sm"
+            >
+              <TechIcons.LinkedIn /> LinkedIn
+            </a>
+            <a
+              href={githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="hover-shine inline-flex items-center gap-2 border border-slate-700 bg-slate-800 text-slate-200 font-medium px-5 py-3 rounded-xl hover:bg-slate-700 transition-all text-sm font-mono"
+            >
+              <Code2 size={16} /> GitHub
+            </a>
+            <a
+              href={gmailComposeUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="hover-shine inline-flex items-center gap-2 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold px-6 py-3 rounded-xl transition-all text-sm shadow-md shadow-emerald-500/20"
+            >
+              <Mail size={16} /> Hubungi Langsung
+            </a>
+          </div>
+        </div>
+
+        {/* Form Kirim Pesan + Wall Pesan Pengunjung */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+          <div className="p-6 sm:p-8 rounded-3xl border border-slate-800 bg-[#0c1017]">
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2">
+              <MessageSquare size={13} /> Tinggalkan Pesan
+            </div>
+            <h3 className="font-heading text-lg sm:text-xl font-bold text-white mb-1">Kirim Pesan ke Saya</h3>
+            <p className="text-slate-400 text-xs leading-relaxed mb-5">
+              Pesan kamu akan tersimpan dan tampil di sebelah kanan — namamu otomatis disamarkan demi privasi.
+            </p>
+
+            <form onSubmit={handleMessageSubmit} className="space-y-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <input
+                  type="text"
+                  required
+                  placeholder="Nama kamu"
+                  value={messageForm.name}
+                  onChange={(e) => setMessageForm((f) => ({ ...f, name: e.target.value }))}
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/60 transition-colors"
+                />
+                <input
+                  type="email"
+                  required
+                  placeholder="Email kamu"
+                  value={messageForm.email}
+                  onChange={(e) => setMessageForm((f) => ({ ...f, email: e.target.value }))}
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/60 transition-colors"
+                />
+              </div>
+              <textarea
+                required
+                rows={4}
+                placeholder="Tulis pesan, pertanyaan, atau ajakan kolaborasi..."
+                value={messageForm.message}
+                onChange={(e) => setMessageForm((f) => ({ ...f, message: e.target.value }))}
+                className="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-700 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/60 transition-colors resize-none"
+              />
+              <button
+                type="submit"
+                disabled={messageStatus === "sending"}
+                className="hover-shine w-full inline-flex items-center justify-center gap-2 bg-cyan-400 hover:bg-cyan-300 disabled:opacity-60 text-slate-950 font-bold px-6 py-3 rounded-xl transition-all text-sm shadow-lg shadow-cyan-500/20"
+              >
+                <Send size={15} />
+                {messageStatus === "sending" ? "Mengirim..." : "Kirim Pesan"}
+              </button>
+              {messageStatus === "success" && (
+                <p className="text-emerald-400 text-xs font-medium flex items-center gap-1.5">
+                  <CheckCircle2 size={14} /> Pesan terkirim! Terima kasih sudah mampir 🙌
+                </p>
+              )}
+            </form>
+          </div>
+
+          <div className="p-6 sm:p-8 rounded-3xl border border-slate-800 bg-[#0c1017] flex flex-col">
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-pink-400 mb-2">
+              <Eye size={13} /> Pesan dari Pengunjung
+            </div>
+            <h3 className="font-heading text-lg sm:text-xl font-bold text-white mb-1">Yang Sudah Mampir & Berkirim Pesan</h3>
+            <p className="text-slate-400 text-xs leading-relaxed mb-5">
+              Nama pengirim otomatis disamarkan (mis. <span className="font-mono text-slate-300">Z***n</span>) untuk menjaga privasi.
+            </p>
+
+            <div className="flex flex-col gap-3 max-h-[360px] overflow-y-auto pr-1">
+              {messagesLoading ? (
+                <div className="py-10 text-center text-slate-500 font-mono text-xs">Memuat pesan...</div>
+              ) : visitorMessages.length === 0 ? (
+                <div className="py-10 text-center text-slate-500 font-mono text-xs">Belum ada pesan masuk. Jadilah yang pertama!</div>
+              ) : (
+                visitorMessages.map((msg) => (
+                  <div key={msg.id} className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-sm font-bold text-cyan-300 font-mono">{msg.name}</span>
+                      <span className="text-[10px] font-mono text-slate-500">
+                        {new Date(msg.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
+                      </span>
+                    </div>
+                    <p className="text-slate-300 text-sm leading-relaxed">{msg.message}</p>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="py-8 border-t border-slate-800/80 text-center font-mono text-xs text-slate-500">
+        © {new Date().getFullYear()} Zulfan Lutfiansyah (Pyyy12) • React Vite & Laragon MySQL
+      </footer>
+    </div>
+  );
+}

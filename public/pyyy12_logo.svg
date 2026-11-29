@@ -1,0 +1,60 @@
+<svg width="300" height="360" viewBox="0 0 300 360" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#22c55e" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#22c55e" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="softBlur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <linearGradient id="textGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4ade80"/>
+      <stop offset="100%" stop-color="#16a34a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- background app-icon -->
+  <rect x="20" y="20" width="260" height="260" rx="64" fill="url(#bgGrad)">
+    <animate attributeName="width" values="260;262;260" dur="3s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="20" y="20" width="260" height="260" rx="64" fill="none" stroke="#334155" stroke-width="1"/>
+
+  <!-- pulsing glow behind text -->
+  <circle cx="150" cy="128" r="70" fill="url(#glowGrad)" filter="url(#softBlur)">
+    <animate attributeName="opacity" values="0.5;1;0.5" dur="2.4s" repeatCount="indefinite"/>
+    <animate attributeName="r" values="65;78;65" dur="2.4s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- sparkles -->
+  <circle cx="70" cy="55" r="3" fill="#4ade80">
+    <animate attributeName="opacity" values="0;1;0" dur="1.8s" begin="0s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="232" cy="70" r="2.5" fill="#4ade80">
+    <animate attributeName="opacity" values="0;1;0" dur="2.1s" begin="0.6s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="245" cy="230" r="3" fill="#4ade80">
+    <animate attributeName="opacity" values="0;1;0" dur="2s" begin="1s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="58" cy="220" r="2.5" fill="#4ade80">
+    <animate attributeName="opacity" values="0;1;0" dur="1.7s" begin="0.3s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- P12 text -->
+  <text x="150" y="150" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="66" font-weight="700" fill="url(#textGrad)">
+    P12
+    <animate attributeName="opacity" values="0.85;1;0.85" dur="2.4s" repeatCount="indefinite"/>
+  </text>
+
+  <!-- animated underline -->
+  <line x1="88" y1="185" x2="212" y2="185" stroke="#22c55e" stroke-width="6" stroke-linecap="round"
+        stroke-dasharray="124" stroke-dashoffset="124">
+    <animate attributeName="stroke-dashoffset" values="124;0;0;124" keyTimes="0;0.4;0.8;1" dur="3s" repeatCount="indefinite"/>
+  </line>
+
+  <!-- wordmark below icon -->
+  <text x="150" y="330" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="600" fill="#111827">Pyyy12</text>
+</svg>
