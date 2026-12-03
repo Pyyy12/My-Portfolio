@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { 
   Terminal, 
+  ArrowUp,
   ArrowUpRight, 
   Cpu, 
   Layers, 
@@ -905,7 +906,7 @@ function QuizSection({ t }) {
   const currentQuestion = questions[currentIndex];
 
   return (
-    <section id="quiz" className="py-16 sm:py-24 border-t border-slate-800/80 max-w-4xl mx-auto px-6">
+    <section data-reveal-children id="quiz" className="py-16 sm:py-24 border-t border-slate-800/80 max-w-4xl mx-auto px-6">
       <div className="text-center mb-10">
         <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2">
           <HelpCircle size={14} /> Interactive Quiz
@@ -1187,6 +1188,26 @@ function MotorBeltDemoModal({ t, onClose, fullAppUrl }) {
   );
 }
 
+function BackToTop({ label }) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const update = () => setVisible(window.scrollY > window.innerHeight * 0.65);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+  return (
+    <a href="#hero" aria-label={label} title={label} aria-hidden={!visible}
+      tabIndex={visible ? 0 : -1} data-visible={visible}
+      className="back-to-top fixed right-4 sm:right-7 z-30 grid h-11 w-11 place-items-center rounded-full border border-emerald-400/50 bg-slate-950/95 text-emerald-300 shadow-lg hover:bg-emerald-400 hover:text-slate-950">
+      <ArrowUp size={19} />
+    </a>
+  );
+}
 export default function App() {
   const [language, setLanguage] = useState(() => {
     try { return localStorage.getItem("portfolio-language") === "en" ? "en" : "id"; }
@@ -1402,6 +1423,22 @@ export default function App() {
       });
   }, []);
 
+  useEffect(() => {
+    if (!window.IntersectionObserver || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.dataset.entered = "true";
+        observer.unobserve(entry.target);
+      }
+    }, { rootMargin: "0px 0px -12px" });
+
+    const targets = document.querySelectorAll("[data-reveal], [data-reveal-children] > :not(.absolute)");
+    targets.forEach(element => {
+      if (!element.dataset.entered) observer.observe(element);
+    });
+    return () => observer.disconnect();
+  }, [projects]);
   return (
     <div 
       onMouseMove={handleMouseMove}
@@ -1586,7 +1623,7 @@ export default function App() {
 
       {/* 3D Cyber-Space Hero Section */}
       <section 
-        id="hero"
+        id="hero" tabIndex={-1}
         style={{ minHeight: `${heroMinHeight}px` }}
         className="pt-32 sm:pt-40 pb-24 max-w-6xl mx-auto px-5 sm:px-16 lg:px-24 relative perspective-1000 flex flex-col items-center justify-center"
       >
@@ -1602,7 +1639,7 @@ export default function App() {
           <div className="absolute -inset-1.5 bg-gradient-to-r from-emerald-500 via-cyan-500 to-indigo-500 rounded-3xl blur-2xl opacity-15" />
           <div className="absolute -inset-px bg-gradient-to-b from-white/15 via-transparent to-transparent rounded-3xl pointer-events-none" />
 
-          <div ref={heroCardRef} className="relative w-full p-6 sm:p-12 lg:p-16 rounded-[32px] border border-slate-700/80 bg-gradient-to-b from-[#0e131f]/95 via-[#0a0d17]/95 to-[#070910]/95 backdrop-blur-2xl shadow-2xl shadow-black/60 text-center overflow-hidden">
+          <div data-reveal-children ref={heroCardRef} className="relative w-full p-6 sm:p-12 lg:p-16 rounded-[32px] border border-slate-700/80 bg-gradient-to-b from-[#0e131f]/95 via-[#0a0d17]/95 to-[#070910]/95 backdrop-blur-2xl shadow-2xl shadow-black/60 text-center overflow-hidden">
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-2/3 h-px bg-gradient-to-r from-transparent via-amber-300/40 to-transparent" />
             
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-xs font-mono mb-6 shadow-inner">
@@ -1663,7 +1700,7 @@ export default function App() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           
           {/* Avatar Profile Card */}
-          <div className="lg:col-span-5 flex flex-col items-center justify-center">
+          <div data-reveal className="lg:col-span-5 flex flex-col items-center justify-center">
             <div 
               onPointerEnter={event => { if (event.pointerType === "mouse") setIsWaving(true); }}
               onPointerLeave={event => { if (event.pointerType === "mouse") setIsWaving(false); }}
@@ -1706,7 +1743,7 @@ export default function App() {
           </div>
 
           {/* Bio & Intro Details */}
-            <div className="lg:col-span-7">
+            <div data-reveal-children className="lg:col-span-7">
               <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-emerald-400 mb-3">
                 <Sparkles size={13} /> Introduction
               </div>
@@ -1770,14 +1807,14 @@ export default function App() {
         <div className="absolute left-0 top-0 bottom-0 w-24 sm:w-48 bg-gradient-to-r from-[#07080d] to-transparent z-20 pointer-events-none" />
         <div className="absolute right-0 top-0 bottom-0 w-24 sm:w-48 bg-gradient-to-l from-[#07080d] to-transparent z-20 pointer-events-none" />
 
-        <div className="max-w-6xl mx-auto px-6 mb-8 flex items-center justify-between">
+        <div data-reveal className="max-w-6xl mx-auto px-6 mb-8 flex items-center justify-between">
           <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-emerald-400">
             <Sparkles size={14} /> Full Active Stack
           </div>
           <span className="text-xs font-mono text-slate-500 hidden sm:inline">{t("Klik kartu untuk lihat detail & contoh kode", "Select a card for details and code samples")}</span>
         </div>
 
-        <div className="flex overflow-hidden py-2">
+        <div data-reveal className="flex overflow-hidden py-2">
           <div className="animate-marquee gap-4 pr-4">
             {[...marqueeList1, ...marqueeList1, ...marqueeList1].map((item, idx) => {
               const Icon = item.Icon;
@@ -1800,7 +1837,7 @@ export default function App() {
           </div>
         </div>
 
-        <div className="flex overflow-hidden py-2 mt-2">
+        <div data-reveal className="flex overflow-hidden py-2 mt-2">
           <div className="animate-marquee-reverse gap-4 pr-4">
             {[...marqueeList2, ...marqueeList2, ...marqueeList2].map((item, idx) => {
               const Icon = item.Icon;
@@ -1826,7 +1863,7 @@ export default function App() {
 
       {/* Experience Tree */}
       <section id="experience" className="py-24 max-w-6xl mx-auto px-6 relative">
-        <div className="text-center max-w-xl mx-auto mb-20">
+        <div data-reveal className="text-center max-w-xl mx-auto mb-20">
           <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-emerald-400 mb-2">
             <Briefcase size={13} /> Career & Journey
           </div>
@@ -1849,7 +1886,7 @@ export default function App() {
 
       {/* Certificates Section */}
       <section id="certificates" className="py-16 sm:py-24 border-t border-slate-800/80 max-w-6xl mx-auto px-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+        <div data-reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-pink-400 mb-2">
               <Award size={13} /> Credentials & Licenses
@@ -1865,7 +1902,7 @@ export default function App() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {certificatesData.map((cert) => (
             <div
-              key={cert.id}
+              data-reveal key={cert.id}
               onClick={() => setSelectedCert(cert)}
               className="p-6 rounded-2xl border border-slate-800 bg-[#0c1018] hover:border-pink-500/50 hover:shadow-xl hover:shadow-pink-500/10 hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between cursor-pointer group relative overflow-hidden"
             >
@@ -2034,7 +2071,7 @@ export default function App() {
 
       {/* Projects Showcase */}
       <section id="projects" className="py-16 sm:py-24 border-t border-slate-800/80 max-w-6xl mx-auto px-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+        <div data-reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
           <div>
             <div className="text-xs font-mono uppercase tracking-widest text-emerald-400 mb-2">Showcase</div>
             <h2 className="font-heading text-2xl sm:text-3xl font-bold text-white tracking-tight">{t("Katalog Proyek Terpilih", "Selected projects")}</h2>
@@ -2052,7 +2089,7 @@ export default function App() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {projects.map((item) => (
               <div
-                key={item.id}
+                data-reveal key={item.id}
                 className="group p-7 rounded-2xl border border-slate-800 bg-[#0c1017] hover:border-slate-600 hover:shadow-2xl hover:shadow-black/50 transition-all duration-300 flex flex-col justify-between"
               >
                 <div>
@@ -2130,7 +2167,7 @@ export default function App() {
 
       {/* Contact Section */}
       <section id="contact" className="py-16 sm:py-24 border-t border-slate-800/80 max-w-6xl mx-auto px-6">
-        <div className="p-8 sm:p-12 rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900/60 to-slate-950/80 flex flex-col md:flex-row items-start md:items-center justify-between gap-8 relative overflow-hidden">
+        <div data-reveal className="p-8 sm:p-12 rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900/60 to-slate-950/80 flex flex-col md:flex-row items-start md:items-center justify-between gap-8 relative overflow-hidden">
           <div className="max-w-xl">
             <h3 className="font-heading text-2xl sm:text-3xl font-black text-white mb-3">{t("Siap berkolaborasi dalam proyek baru?", "Have a project in mind?")}</h3>
             <p className="text-slate-400 text-sm sm:text-base leading-relaxed">
@@ -2175,7 +2212,7 @@ export default function App() {
 
         {/* Form Kirim Pesan + Wall Pesan Pengunjung */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
-          <div className="p-6 sm:p-8 rounded-3xl border border-slate-800 bg-[#0c1017]">
+          <div data-reveal className="p-6 sm:p-8 rounded-3xl border border-slate-800 bg-[#0c1017]">
             <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2">
               <MessageSquare size={13} /> {t("Tinggalkan Pesan", "Leave a message")}
             </div>
@@ -2227,7 +2264,7 @@ export default function App() {
             </form>
           </div>
 
-          <div className="p-6 sm:p-8 rounded-3xl border border-slate-800 bg-[#0c1017] flex flex-col">
+          <div data-reveal className="p-6 sm:p-8 rounded-3xl border border-slate-800 bg-[#0c1017] flex flex-col">
             <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-pink-400 mb-2">
               <Eye size={13} /> {t("Pesan dari Pengunjung", "Visitor messages")}
             </div>
@@ -2260,7 +2297,8 @@ export default function App() {
       </section>
 
       {/* Footer */}
-      <footer className="py-8 border-t border-slate-800/80 text-center font-mono text-xs text-slate-500">
+      <BackToTop label={t("Kembali ke atas", "Back to top")} />
+      <footer data-reveal className="py-8 border-t border-slate-800/80 text-center font-mono text-xs text-slate-500">
         © {new Date().getFullYear()} Zulfan Lutfiansyah (Pyyy12)
       </footer>
     </div>
