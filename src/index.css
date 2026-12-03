@@ -223,3 +223,24 @@ body {
 .preserve-3d {
   transform-style: preserve-3d;
 }
+/* Shared motion for navigation, action buttons and touch feedback. */
+.portfolio-shell :is(button, a[href]) {
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform, translate, scale;
+  transition-duration: 220ms;
+  transition-timing-function: cubic-bezier(.2, .7, .3, 1);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .portfolio-shell :is(button:enabled, a[href]):not([aria-pressed]):hover {
+    translate: 0 -1px;
+  }
+  .portfolio-shell .hover-shine:hover::after {
+    opacity: .38;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .portfolio-shell :is(button:enabled, a[href]):not([aria-label*="sapaan"]):not([aria-label*="greeting"]):active {
+    scale: .98;
+    translate: 0 0;
+    transition-duration: 110ms;
+  }
+}

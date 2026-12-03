@@ -184,6 +184,7 @@ const skillDetails = {
   "JavaScript": {
     fileName: "app.js",
     description: "Bahasa inti yang saya pakai untuk logika interaktif di browser maupun server (Node.js). Saya terbiasa memanipulasi DOM, memanggil fetch API, dan mengelola alur data asynchronous di berbagai proyek web.",
+    descriptionEn: "I use JavaScript for interactive browser features and Node.js services, from DOM updates to API requests and asynchronous data flows.",
     code: `// Contoh async fetch data dari API
 async function getData(url) {
   const res = await fetch(url);
@@ -194,6 +195,7 @@ async function getData(url) {
   "React JS": {
     fileName: "App.jsx",
     description: "Library favorit saya untuk membangun antarmuka SPA berbasis komponen. Saya terbiasa memakai hooks (useState, useEffect), state management, dan integrasi API secara real-time — termasuk website portofolio ini sendiri.",
+    descriptionEn: "I build component-based interfaces with React. This portfolio uses hooks, state management and API integrations.",
     code: `// Komponen counter sederhana
 function Counter() {
   const [count, setCount] = useState(0);
@@ -207,6 +209,7 @@ function Counter() {
   "PHP": {
     fileName: "index.php",
     description: "Bahasa backend yang saya gunakan untuk membangun REST API dan logika sisi server, sering saya padukan dengan MySQL di lingkungan Laragon untuk proyek kampus maupun pribadi.",
+    descriptionEn: "I use PHP for REST APIs and server-side logic, often with MySQL and Laragon for coursework and personal projects.",
     code: `<?php
 // Endpoint API sederhana
 function getUser($id) {
@@ -217,6 +220,7 @@ function getUser($id) {
   "Laravel": {
     fileName: "UserController.php",
     description: "Framework PHP favorit saya untuk backend terstruktur — routing, Eloquent ORM, migration, dan REST API dengan pola MVC yang rapi dan mudah dikembangkan.",
+    descriptionEn: "I use Laravel for routing, Eloquent models, migrations and REST APIs built around MVC.",
     code: `class UserController extends Controller {
   public function index() {
     $users = User::where('active', 1)->get();
@@ -227,6 +231,7 @@ function getUser($id) {
   "Python": {
     fileName: "main.py",
     description: "Saya gunakan untuk automasi, pemrosesan data, dan computer vision (OpenCV, YOLO) — termasuk pipeline deteksi cacat produk berbasis AI di salah satu proyek industri saya.",
+    descriptionEn: "I use Python for automation, data processing and computer vision, including an OpenCV and YOLO pipeline for detecting manufacturing defects.",
     code: `# Fungsi klasifikasi gambar sederhana
 def classify(image):
     prediction = model.predict(image)
@@ -235,6 +240,7 @@ def classify(image):
   "MySQL": {
     fileName: "query.sql",
     description: "Database relasional utama yang saya pakai untuk merancang skema, optimasi query, dan integrasi data pada sistem berskala industri maupun akademik.",
+    descriptionEn: "I design relational schemas, tune queries and integrate data for industrial systems and academic projects in MySQL.",
     code: `SELECT name, email FROM users
 WHERE status = 'active'
 ORDER BY created_at DESC
@@ -243,6 +249,7 @@ LIMIT 10;`
   "Java": {
     fileName: "Main.java",
     description: "Saya pelajari untuk memahami pemrograman berorientasi objek (OOP) tingkat enterprise, struktur data, dan algoritma secara lebih mendalam.",
+    descriptionEn: "Studying Java helped me explore object-oriented programming, data structures and algorithms.",
     code: `public class Main {
   public static void main(String[] args) {
     int total = 0;
@@ -254,6 +261,7 @@ LIMIT 10;`
   "C#": {
     fileName: "Program.cs",
     description: "Saya pakai untuk memahami ekosistem .NET dan pengembangan software berbasis OOP, termasuk struktur data dan logika aplikasi desktop/enterprise.",
+    descriptionEn: "I use C# to explore .NET, object-oriented design and desktop application logic.",
     code: `public class Program {
   public static void Main() {
     var items = new List<int> {1, 2, 3};
@@ -265,6 +273,7 @@ LIMIT 10;`
   "C": {
     fileName: "main.c",
     description: "Fondasi saya dalam memahami manajemen memori dan logika pemrograman tingkat rendah (low-level systems) — dasar penting sebelum mempelajari bahasa modern lainnya.",
+    descriptionEn: "C taught me memory management and low-level programming fundamentals.",
     code: `#include <stdio.h>
 int main() {
   int sum = 0;
@@ -276,6 +285,7 @@ int main() {
   "HTML5 / CSS3": {
     fileName: "index.html",
     description: "Pondasi setiap antarmuka web yang saya bangun — struktur semantik dengan HTML5 dan styling modern menggunakan CSS3 (flexbox, grid, hingga animasi kustom).",
+    descriptionEn: "I build semantic interfaces with HTML and style them with CSS Grid, Flexbox and custom animations.",
     code: `<div class="card">
   <h2>Hello World</h2>
 </div>
@@ -432,6 +442,7 @@ const experienceData = [
     period: "2024 - Sekarang",
     tag: "Academic & Systems",
     description: "Mengembangkan sistem Production Planning Control (PPC), integrasi presensi RFID, dan modul inferensi deteksi cacat manufaktur.",
+    descriptionEn: "Developed production planning and control software, RFID attendance integration and a defect detection module for manufacturing.",
     skills: ["React", "Laravel", "MySQL", "Python", "FastAPI"]
   },
   {
@@ -440,6 +451,7 @@ const experienceData = [
     period: "2025",
     tag: "Internship",
     description: "Menganalisis dan mengelompokkan data pelanggan servis serta optimasi basis data operasional bengkel terintegrasi.",
+    descriptionEn: "Analyzed and clustered service customer data and optimized the workshop operations database.",
     skills: ["Data Clustering", "Python", "MySQL", "Data Pipeline"]
   },
   {
@@ -448,6 +460,7 @@ const experienceData = [
     period: "2025",
     tag: "Organization",
     description: "Mengkoordinasikan infrastruktur teknis, manajemen operasional event tahunan TWITER MAZE, dan publikasi program kerja.",
+    descriptionEn: "Coordinated technical infrastructure, operations for the annual TWITER MAZE event and communications for committee programs.",
     skills: ["Team Leadership", "Project Coordination", "Web Management"]
   }
 ];
@@ -479,7 +492,7 @@ const experienceStyleMap = {
   }
 };
 
-function ExperienceItem({ exp, index }) {
+function ExperienceItem({ t, exp, index }) {
   const isEven = index % 2 === 0;
   const [ref, visible] = useReveal(0.15);
   const style = experienceStyleMap[exp.tag] || experienceStyleMap["Academic & Systems"];
@@ -492,7 +505,7 @@ function ExperienceItem({ exp, index }) {
           {exp.tag}
         </span>
         <span className="flex items-center gap-1.5 text-xs font-mono text-slate-400">
-          <Calendar size={13} className={style.iconColor} /> {exp.period}
+          <Calendar size={13} className={style.iconColor} /> {t(exp.period, exp.period.replace("Sekarang", "Present"))}
         </span>
       </div>
       <h3 className={`text-lg sm:text-xl font-bold text-white ${style.titleHover} transition-colors mb-1`}>
@@ -502,7 +515,7 @@ function ExperienceItem({ exp, index }) {
         <Building2 size={15} className={style.iconColor} /> {exp.organization}
       </div>
       <p className="text-slate-400 text-sm leading-relaxed mb-4">
-        {exp.description}
+        {t(exp.description, exp.descriptionEn)}
       </p>
       <div className="flex flex-wrap gap-2 pt-3 border-t border-slate-800/80">
         {exp.skills.map((s, i) => (
@@ -555,6 +568,7 @@ const certificatesData = [
   {
     id: 1,
     title: "Juara 2 - Line Follower Close National Contest",
+    titleEn: "Second Place – Line Follower Close National Contest",
     issuer: "COKRO APP / Politeknik APP Jakarta",
     year: "2024",
     code: "CERT-LF-APP-2024",
@@ -564,6 +578,7 @@ const certificatesData = [
   {
     id: 2,
     title: "Peserta Line Follower Umum - Electronics Open Robotic",
+    titleEn: "Line Follower Participant – Electronics Open Robotic",
     issuer: "Universitas Negeri Jakarta (UNJ)",
     year: "2024",
     code: "162/SRT/EOR/KU/BEMPTRO/XII/2024",
@@ -573,6 +588,7 @@ const certificatesData = [
   {
     id: 3,
     title: "Panitia Study Club: From Zero to be a Fullstack with Himasis",
+    titleEn: "Study Club Organizer – From Zero to be a Fullstack with Himasis",
     issuer: "HIMASIS Politeknik STMI Jakarta",
     year: "2025",
     code: "CERT-SC-HMS-2025",
@@ -582,6 +598,7 @@ const certificatesData = [
   {
     id: 4,
     title: "Panitia TWITER (JURASSIC) HIMASIS STMI Jakarta",
+    titleEn: "TWITER (JURASSIC) Committee – HIMASIS STMI Jakarta",
     issuer: "HIMASIS Politeknik STMI Jakarta",
     year: "2024",
     code: "CERT-TWITER-2024",
@@ -591,6 +608,7 @@ const certificatesData = [
   {
     id: 5,
     title: "Peserta Pembuatan Sistem Database Perusahaan",
+    titleEn: "Participant – Enterprise Database Development",
     issuer: "PT Gayu Pangestu Wicaksono",
     year: "2025",
     code: "CERT-DB-GPW-2025",
@@ -600,6 +618,7 @@ const certificatesData = [
   {
     id: 6,
     title: "Panitia Kompetisi Nasional REACTOR STMI Jakarta",
+    titleEn: "REACTOR National Competition Committee – STMI Jakarta",
     issuer: "Politeknik STMI Jakarta",
     year: "2025",
     code: "CERT-REACTOR-2025",
@@ -612,6 +631,7 @@ const quizQuestionsPool = [
   {
     id: 1,
     question: "Bahasa pemrograman apa yang logo-nya berbentuk dua ekor ular saling melilit?",
+    questionEn: "Which programming language has two intertwined snakes in its logo?",
     options: [
       { text: "Java", correct: false },
       { text: "Python", correct: true },
@@ -623,6 +643,7 @@ const quizQuestionsPool = [
   {
     id: 2,
     question: "Framework CSS utility-first yang dipakai untuk membangun tampilan website ini adalah?",
+    questionEn: "Which utility-first CSS framework powers this portfolio?",
     options: [
       { text: "Bootstrap", correct: false },
       { text: "Bulma", correct: false },
@@ -634,6 +655,7 @@ const quizQuestionsPool = [
   {
     id: 3,
     question: "Apa kepanjangan yang tepat dari HTML?",
+    questionEn: "What does HTML stand for?",
     options: [
       { text: "Hyper Trainer Marking Language", correct: false },
       { text: "High Text Markup Language", correct: false },
@@ -645,6 +667,7 @@ const quizQuestionsPool = [
   {
     id: 4,
     question: "Bahasa yang paling umum digunakan khusus untuk styling tampilan halaman web adalah?",
+    questionEn: "Which language is used to style web pages?",
     options: [
       { text: "SQL", correct: false },
       { text: "JavaScript", correct: false },
@@ -656,6 +679,7 @@ const quizQuestionsPool = [
   {
     id: 5,
     question: "Apa nama package manager bawaan (default) untuk Node.js?",
+    questionEn: "Which package manager comes with Node.js?",
     options: [
       { text: "pip", correct: false },
       { text: "composer", correct: false },
@@ -667,6 +691,7 @@ const quizQuestionsPool = [
   {
     id: 6,
     question: "Apa nama sistem kontrol versi (version control) paling populer di kalangan programmer saat ini?",
+    questionEn: "Which version control system is most widely used by developers?",
     options: [
       { text: "SVN", correct: false },
       { text: "Git", correct: true },
@@ -678,6 +703,7 @@ const quizQuestionsPool = [
   {
     id: 7,
     question: "Dari pilihan berikut, bahasa mana yang bertipe statis (statically typed)?",
+    questionEn: "Which of these languages is statically typed?",
     options: [
       { text: "JavaScript", correct: false },
       { text: "Python", correct: false },
@@ -689,17 +715,19 @@ const quizQuestionsPool = [
   {
     id: 8,
     question: "Apa fungsi utama dari 'API' dalam pengembangan software?",
+    questionEn: "What is the main purpose of an API?",
     options: [
-      { text: "Menyimpan data langsung di harddisk", correct: false },
-      { text: "Menjembatani komunikasi antar aplikasi/sistem", correct: true },
-      { text: "Mendesain tampilan antarmuka pengguna", correct: false },
-      { text: "Mengelola cache pada browser", correct: false },
-      { text: "Mengompilasi kode menjadi bahasa mesin", correct: false }
+      { text: "Menyimpan data langsung di harddisk", textEn: "Store data directly on disk", correct: false },
+      { text: "Menjembatani komunikasi antar aplikasi/sistem", textEn: "Enable communication between applications or systems", correct: true },
+      { text: "Mendesain tampilan antarmuka pengguna", textEn: "Design user interfaces", correct: false },
+      { text: "Mengelola cache pada browser", textEn: "Manage the browser cache", correct: false },
+      { text: "Mengompilasi kode menjadi bahasa mesin", textEn: "Compile code into machine language", correct: false }
     ]
   },
   {
     id: 9,
     question: "Simbol apa yang umum dipakai untuk komentar satu baris di JavaScript?",
+    questionEn: "Which symbol starts a single-line JavaScript comment?",
     options: [
       { text: "<!-- -->", correct: false },
       { text: "#", correct: false },
@@ -711,17 +739,128 @@ const quizQuestionsPool = [
   {
     id: 10,
     question: "Apa yang dimaksud dengan 'looping' dalam pemrograman?",
+    questionEn: "What does looping mean in programming?",
     options: [
-      { text: "Menyimpan variabel secara permanen", correct: false },
-      { text: "Mengulang eksekusi blok kode secara berulang", correct: true },
-      { text: "Menghapus baris kode secara otomatis", correct: false },
-      { text: "Mengunci akses ke database", correct: false },
-      { text: "Mengonversi tipe data secara paksa", correct: false }
+      { text: "Menyimpan variabel secara permanen", textEn: "Store variables permanently", correct: false },
+      { text: "Mengulang eksekusi blok kode secara berulang", textEn: "Execute a block of code repeatedly", correct: true },
+      { text: "Menghapus baris kode secara otomatis", textEn: "Delete lines of code automatically", correct: false },
+      { text: "Mengunci akses ke database", textEn: "Lock access to a database", correct: false },
+      { text: "Mengonversi tipe data secara paksa", textEn: "Force a data type conversion", correct: false }
+    ]
+  },
+  {
+    id: 11,
+    question: "Hook React mana yang menyimpan state lokal?",
+    questionEn: "Which React hook stores local state?",
+    options: [
+      { text: "useState", correct: true },
+      { text: "useEffect", correct: false },
+      { text: "useRef", correct: false },
+      { text: "useMemo", correct: false }
+    ]
+  },
+  {
+    id: 12,
+    question: "Metode HTTP apa yang digunakan untuk membaca data?",
+    questionEn: "Which HTTP method reads data?",
+    options: [
+      { text: "GET", correct: true },
+      { text: "DELETE", correct: false },
+      { text: "PATCH", correct: false },
+      { text: "POST", correct: false }
+    ]
+  },
+  {
+    id: 13,
+    question: "Properti CSS mana yang mengatur jarak antaritem dalam grid?",
+    questionEn: "Which CSS property sets the space between grid items?",
+    options: [
+      { text: "gap", correct: true },
+      { text: "padding", correct: false },
+      { text: "width", correct: false },
+      { text: "outline", correct: false }
+    ]
+  },
+  {
+    id: 14,
+    question: "Perintah Git mana yang menampilkan perubahan yang belum di-stage?",
+    questionEn: "Which Git command shows unstaged changes?",
+    options: [
+      { text: "git diff", correct: true },
+      { text: "git log", correct: false },
+      { text: "git clone", correct: false },
+      { text: "git fetch", correct: false }
+    ]
+  },
+  {
+    id: 15,
+    question: "Klausa SQL mana yang mengurutkan hasil kueri?",
+    questionEn: "Which SQL clause sorts query results?",
+    options: [
+      { text: "ORDER BY", correct: true },
+      { text: "WHERE", correct: false },
+      { text: "GROUP BY", correct: false },
+      { text: "LIMIT", correct: false }
+    ]
+  },
+  {
+    id: 16,
+    question: "Kode status HTTP mana yang berarti sumber daya tidak ditemukan?",
+    questionEn: "Which HTTP status means the resource was not found?",
+    options: [
+      { text: "404", correct: true },
+      { text: "201", correct: false },
+      { text: "301", correct: false },
+      { text: "503", correct: false }
+    ]
+  },
+  {
+    id: 17,
+    question: "Atribut HTML mana yang memberi deskripsi alternatif untuk gambar?",
+    questionEn: "Which HTML attribute provides alternative text for an image?",
+    options: [
+      { text: "alt", correct: true },
+      { text: "src", correct: false },
+      { text: "href", correct: false },
+      { text: "rel", correct: false }
+    ]
+  },
+  {
+    id: 18,
+    question: "Format pertukaran data mana yang menggunakan pasangan kunci dan nilai serta mendukung array?",
+    questionEn: "Which data format uses key-value pairs and supports arrays?",
+    options: [
+      { text: "JSON", correct: true },
+      { text: "PNG", correct: false },
+      { text: "MP3", correct: false },
+      { text: "JPEG", correct: false }
+    ]
+  },
+  {
+    id: 19,
+    question: "Operator JavaScript mana yang membandingkan nilai dan tipe sekaligus?",
+    questionEn: "Which JavaScript operator compares both value and type?",
+    options: [
+      { text: "===", correct: true },
+      { text: "==", correct: false },
+      { text: "=", correct: false },
+      { text: "!=", correct: false }
+    ]
+  },
+  {
+    id: 20,
+    question: "Perintah SQL mana yang menambahkan baris baru ke tabel?",
+    questionEn: "Which SQL command adds a new row to a table?",
+    options: [
+      { text: "INSERT", correct: true },
+      { text: "UPDATE", correct: false },
+      { text: "DELETE", correct: false },
+      { text: "SELECT", correct: false }
     ]
   }
 ];
 
-function QuizSection() {
+function QuizSection({ t }) {
   const [started, setStarted] = useState(false);
   const [finished, setFinished] = useState(false);
   const [questions, setQuestions] = useState([]);
@@ -733,7 +872,7 @@ function QuizSection() {
 
   const startQuiz = () => {
     const shuffled = shuffleArray(quizQuestionsPool)
-      .slice(0, 5)
+      .slice(0, 8)
       .map((q) => ({
         ...q,
         options: shuffleArray(q.options)
@@ -772,10 +911,10 @@ function QuizSection() {
           <HelpCircle size={14} /> Interactive Quiz
         </div>
         <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-          Uji Wawasan Programming-mu
+          {t("Uji Wawasan Programming-mu", "Test your programming knowledge")}
         </h2>
         <p className="text-slate-400 text-sm mt-3 max-w-lg mx-auto leading-relaxed">
-          5 dari 10 soal seputar dunia programmer & bahasa pemrograman dipilih secara acak. Urutan soal dan pilihan jawabannya juga selalu berbeda setiap kali kamu mencoba!
+          {t("8 dari 20 soal seputar dunia programmer & bahasa pemrograman dipilih secara acak. Urutan soal dan pilihan jawabannya juga selalu berbeda setiap kali kamu mencoba!", "Each round draws 8 of 20 programming questions. Questions and answers are shuffled each time you play.")}
         </p>
       </div>
 
@@ -788,13 +927,13 @@ function QuizSection() {
             <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center">
               <Play className="text-cyan-400" size={26} />
             </div>
-            <h3 className="text-xl font-bold text-white mb-2">Siap Menguji Wawasanmu?</h3>
-            <p className="text-slate-400 text-sm mb-6">5 dari 10 soal pilihan ganda, dipilih & diacak setiap kali dimulai.</p>
+            <h3 className="text-xl font-bold text-white mb-2">{t("Siap Menguji Wawasanmu?", "Ready to test yourself?")}</h3>
+            <p className="text-slate-400 text-sm mb-6">{t("8 dari 20 soal pilihan ganda, dipilih & diacak setiap kali dimulai.", "Answer 8 multiple-choice questions from a pool of 20.")}</p>
             <button
               onClick={startQuiz}
               className="hover-shine inline-flex items-center gap-2 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold px-7 py-3 rounded-xl transition-all shadow-lg shadow-cyan-500/25 hover:-translate-y-0.5 text-sm"
             >
-              <Play size={16} /> Mulai Kuis
+              <Play size={16} /> {t("Mulai Kuis", "Start quiz")}
             </button>
           </div>
         )}
@@ -803,13 +942,13 @@ function QuizSection() {
           <div className="relative">
             <div className="flex items-center justify-between mb-6">
               <span className="text-xs font-mono text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-3 py-1 rounded-full">
-                Soal {currentIndex + 1} / {questions.length}
+                {t("Soal", "Question")} {currentIndex + 1} / {questions.length}
               </span>
-              <span className="text-xs font-mono text-slate-400">Skor: {score}</span>
+              <span className="text-xs font-mono text-slate-400">{t("Skor:", "Score:")} {score}</span>
             </div>
 
             <h3 className="text-lg sm:text-xl font-bold text-white mb-6 leading-relaxed">
-              {currentQuestion.question}
+              {t(currentQuestion.question, currentQuestion.questionEn)}
             </h3>
 
             <div className="flex flex-col gap-3 mb-6">
@@ -836,7 +975,7 @@ function QuizSection() {
                     <span className="flex-shrink-0 w-7 h-7 rounded-lg bg-slate-950/60 border border-slate-700 flex items-center justify-center text-xs font-mono font-bold">
                       {letters[idx]}
                     </span>
-                    <span className="flex-1">{opt.text}</span>
+                    <span className="flex-1">{t(opt.text, opt.textEn)}</span>
                     {selected !== null && isCorrectOpt && (
                       <CheckCircle2 size={18} className="text-emerald-400 flex-shrink-0" />
                     )}
@@ -853,7 +992,7 @@ function QuizSection() {
                 onClick={handleNext}
                 className="hover-shine w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold px-6 py-3 rounded-xl transition-all text-sm shadow-lg shadow-cyan-500/20"
               >
-                {currentIndex + 1 < questions.length ? "Soal Berikutnya" : "Lihat Hasil"} <ChevronRight size={16} />
+                {currentIndex + 1 < questions.length ? t("Soal Berikutnya", "Next question") : t("Lihat Hasil", "See results")} <ChevronRight size={16} />
               </button>
             )}
           </div>
@@ -865,20 +1004,20 @@ function QuizSection() {
               <Trophy className="text-amber-400" size={26} />
             </div>
             <h3 className="text-2xl font-bold text-white mb-2">
-              Skor Kamu: {score} / {questions.length}
+              {t("Skor Kamu:", "Your score:")} {score} / {questions.length}
             </h3>
             <p className="text-slate-400 text-sm mb-6">
               {score === questions.length
-                ? "Sempurna! Wawasan programming-mu keren banget 🔥"
+                ? t("Sempurna! Wawasan programming-mu keren banget 🔥", "Perfect score! You know your programming 🔥")
                 : score >= Math.ceil(questions.length / 2)
-                ? "Lumayan! Terus asah wawasanmu 💪"
-                : "Yuk belajar lagi, coba ulangi kuisnya!"}
+                ? t("Lumayan! Terus asah wawasanmu 💪", "Nice work! Keep practicing 💪")
+                : t("Yuk belajar lagi, coba ulangi kuisnya!", "Keep learning and give the quiz another try!")}
             </p>
             <button
               onClick={startQuiz}
               className="hover-shine inline-flex items-center gap-2 border border-cyan-500/40 bg-cyan-500/10 hover:bg-cyan-500 hover:text-slate-950 text-cyan-300 font-bold px-6 py-3 rounded-xl transition-all text-sm"
             >
-              <RotateCcw size={16} /> Ulangi Kuis
+              <RotateCcw size={16} /> {t("Ulangi Kuis", "Play again")}
             </button>
           </div>
         )}
@@ -887,7 +1026,7 @@ function QuizSection() {
   );
 }
 
-function MotorBeltDemoModal({ onClose, fullAppUrl }) {
+function MotorBeltDemoModal({ t, onClose, fullAppUrl }) {
   const [image, setImage] = useState(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [result, setResult] = useState(null);
@@ -930,24 +1069,24 @@ function MotorBeltDemoModal({ onClose, fullAppUrl }) {
             </div>
             <div>
               <div className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-indigo-400 mb-0.5">
-                Mode Demo / Simulasi
+                {t("Mode Demo / Simulasi", "Demo / Simulation")}
               </div>
               <h3 className="font-heading text-lg sm:text-xl font-bold text-white leading-snug">
-                Motor Belt AI — Coba Deteksi
+                {t("Motor Belt AI — Coba Deteksi", "Motor Belt AI — Try detection")}
               </h3>
             </div>
           </div>
           <button
             onClick={onClose}
             className="hover-shine p-2 rounded-full bg-slate-800/80 text-slate-400 hover:text-white hover:bg-slate-700 transition-colors flex-shrink-0"
-            title="Tutup (Esc)"
+            title={t("Tutup (Esc)", "Close (Esc)")}
           >
             <X size={20} />
           </button>
         </div>
 
         <p className="text-slate-400 text-xs leading-relaxed mb-5">
-          Ini pratinjau ringan langsung di portofolio (bukan model YOLOv8 asli) — dibatasi <span className="text-slate-200 font-semibold">1x scan per percobaan</span>. Untuk analisis penuh & tanpa batas memakai model asli, buka aplikasi lengkapnya.
+          {t("Ini pratinjau ringan langsung di portofolio (bukan model YOLOv8 asli) — dibatasi", "This portfolio preview simulates detection and allows")} <span className="text-slate-200 font-semibold">{t("1x scan per percobaan", "one scan per session")}</span>{t(". Untuk analisis penuh & tanpa batas memakai model asli, buka aplikasi lengkapnya.", ". Open the full app for unlimited analysis with the actual YOLOv8 model.")}
         </p>
 
         {!image && (
@@ -957,14 +1096,14 @@ function MotorBeltDemoModal({ onClose, fullAppUrl }) {
               className="hover-shine flex flex-col items-center justify-center gap-2 py-7 rounded-2xl border-2 border-dashed border-slate-700 hover:border-indigo-500/60 hover:bg-indigo-500/5 transition-all text-slate-300"
             >
               <Eye size={26} className="text-indigo-400" />
-              <span className="text-xs font-semibold">Ambil Foto (Kamera)</span>
+              <span className="text-xs font-semibold">{t("Ambil Foto (Kamera)", "Take a photo")}</span>
             </button>
             <button
               onClick={() => fileInputRef.current && fileInputRef.current.click()}
               className="hover-shine flex flex-col items-center justify-center gap-2 py-7 rounded-2xl border-2 border-dashed border-slate-700 hover:border-indigo-500/60 hover:bg-indigo-500/5 transition-all text-slate-300"
             >
               <ExternalLink size={26} className="text-indigo-400" />
-              <span className="text-xs font-semibold">Upload dari File</span>
+              <span className="text-xs font-semibold">{t("Upload dari File", "Upload a file")}</span>
             </button>
             <input
               ref={cameraInputRef}
@@ -993,7 +1132,7 @@ function MotorBeltDemoModal({ onClose, fullAppUrl }) {
             {analyzing && (
               <div className="flex items-center justify-center gap-3 py-4 text-sm text-slate-300">
                 <div className="w-5 h-5 rounded-full border-2 border-indigo-500 border-t-transparent animate-spin" />
-                Menganalisis gambar...
+                {t("Menganalisis gambar...", "Analyzing image...")}
               </div>
             )}
 
@@ -1013,7 +1152,7 @@ function MotorBeltDemoModal({ onClose, fullAppUrl }) {
                   )}
                   <div>
                     <p className="font-bold text-sm">{result.label}</p>
-                    <p className="text-xs opacity-80">Akurasi simulasi: {result.confidence}%</p>
+                    <p className="text-xs opacity-80">{t("Akurasi simulasi:", "Simulated accuracy:")} {result.confidence}%</p>
                   </div>
                 </div>
               </div>
@@ -1021,7 +1160,7 @@ function MotorBeltDemoModal({ onClose, fullAppUrl }) {
 
             {result && !analyzing && (
               <div className="rounded-xl border border-slate-700 bg-slate-800/40 p-3.5 text-xs text-slate-400 leading-relaxed">
-                Kamu sudah memakai jatah 1x scan pada demo ini. Buka aplikasi lengkap untuk mencoba gambar lain secara bebas dengan model YOLOv8 asli.
+                {t("Kamu sudah memakai jatah 1x scan pada demo ini. Buka aplikasi lengkap untuk mencoba gambar lain secara bebas dengan model YOLOv8 asli.", "You’ve used your demo scan. Open the full app to try more images with the YOLOv8 model.")}
               </div>
             )}
           </div>
@@ -1034,13 +1173,13 @@ function MotorBeltDemoModal({ onClose, fullAppUrl }) {
             rel="noreferrer"
             className="hover-shine flex-1 inline-flex items-center justify-center gap-2 bg-indigo-500 hover:bg-indigo-400 text-white font-bold px-5 py-3 rounded-xl transition-all text-sm shadow-lg shadow-indigo-500/25"
           >
-            <ArrowUpRight size={16} /> Buka Aplikasi Lengkap
+            <ArrowUpRight size={16} /> {t("Buka Aplikasi Lengkap", "Open full app")}
           </a>
           <button
             onClick={onClose}
             className="hover-shine flex-1 sm:flex-none inline-flex items-center justify-center gap-2 border border-slate-700 bg-slate-800/60 hover:bg-slate-800 text-slate-300 px-5 py-3 rounded-xl transition-all text-sm"
           >
-            Tutup
+            {t("Tutup", "Close")}
           </button>
         </div>
       </div>
@@ -1049,6 +1188,15 @@ function MotorBeltDemoModal({ onClose, fullAppUrl }) {
 }
 
 export default function App() {
+  const [language, setLanguage] = useState(() => {
+    try { return localStorage.getItem("portfolio-language") === "en" ? "en" : "id"; }
+    catch { return "id"; }
+  });
+  useEffect(() => {
+    document.documentElement.lang = language;
+    try { localStorage.setItem("portfolio-language", language); } catch { /* Storage may be unavailable. */ }
+  }, [language]);
+  const t = (id, en) => language === "en" ? en ?? id : id;
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -1056,6 +1204,22 @@ export default function App() {
   const [selectedSkill, setSelectedSkill] = useState(null);
   const [motorBeltDemoOpen, setMotorBeltDemoOpen] = useState(false);
   const [isWaving, setIsWaving] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
+  const greetingVideo = useRef(null);
+  const showGreeting = isWaving && videoReady;
+
+  useEffect(() => {
+    const video = greetingVideo.current;
+    if (!isWaving) {
+      video.pause();
+      return;
+    }
+    let active = true;
+    video.play().catch(() => {
+      if (active) setIsWaving(false);
+    });
+    return () => { active = false; };
+  }, [isWaving]);
 
   const [visitorMessages, setVisitorMessages] = useState([]);
   const [messagesLoading, setMessagesLoading] = useState(true);
@@ -1207,6 +1371,7 @@ export default function App() {
             title: "Industrial PPC & Telemetry Dashboard",
             category: "Industrial Systems",
             description: "Sistem monitoring lini produksi real-time dan tracking output mesin manufaktur berpresisi tinggi.",
+            descriptionEn: "A real-time production dashboard for monitoring lines and tracking machine output.",
             tech_stack: ["React", "Laravel", "MySQL", "TailwindCSS"],
             github_url: githubUrl,
             demo_url: "#"
@@ -1216,6 +1381,7 @@ export default function App() {
             title: "Defect Detection Vision System",
             category: "Computer Vision / AI",
             description: "Pipeline inspeksi otomatis komponen otomotif menggunakan integrasi model YOLO dan web dashboard.",
+            descriptionEn: "An automated inspection pipeline for automotive components using YOLO and a web dashboard.",
             tech_stack: ["Python", "FastAPI", "React", "OpenCV"],
             github_url: githubUrl,
             demo_url: "",
@@ -1226,6 +1392,7 @@ export default function App() {
             title: "RFID Attendance & Academic System",
             category: "Web App",
             description: "Sistem absensi berbasis sensor RFID terintegrasi komputasi data presensi dan analitik presisi.",
+            descriptionEn: "An RFID attendance system with integrated reporting and analytics.",
             tech_stack: ["React", "PHP", "MySQL", "TailwindCSS"],
             github_url: githubUrl,
             demo_url: "#"
@@ -1248,10 +1415,6 @@ export default function App() {
         .portfolio-shell #hero a { justify-content: center; white-space: nowrap; }
         .portfolio-shell #projects .group, .portfolio-shell #certificates .group { background: linear-gradient(145deg,#111827,#0b1019); border-color: #253244; }
         .portfolio-shell #certificates .group > div:last-child { flex-wrap: wrap; gap: 8px; overflow-wrap: anywhere; }
-        @media (min-width: 1280px) and (max-width: 1439px) {
-          .portfolio-shell nav a[title$="Profile"] span { display: none; }
-          .portfolio-shell nav a[title$="Profile"] { padding: 10px; }
-        }
         @media (max-width: 639px) {
           .portfolio-shell #hero a { flex: 1 1 42%; padding: 12px 8px; font-size: 12px; }
           .portfolio-shell #hero h1 { font-size: clamp(28px, 9vw, 40px); }
@@ -1270,8 +1433,8 @@ export default function App() {
 
       {/* Floating Island Navigation Header */}
       <header className="fixed top-5 left-0 w-full z-50 px-4 sm:px-6 pointer-events-none flex justify-center">
-        <nav className="pointer-events-auto flex items-center justify-between gap-3 px-4 xl:px-5 py-3 rounded-full border border-slate-700/70 bg-[#0b0e17]/85 backdrop-blur-2xl shadow-2xl shadow-black/90 max-w-[1280px] w-full min-w-0 transition-all duration-300">
-          <a href="#hero" className="flex items-center gap-2.5 pl-1 group shrink-0 whitespace-nowrap">
+        <nav className="pointer-events-auto grid grid-cols-[1fr_auto] min-[1152px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-4 px-3 sm:px-5 py-3 rounded-full border border-slate-700/70 bg-[#0b0e17]/85 backdrop-blur-2xl shadow-lg shadow-black/30 max-w-[1280px] w-full min-w-0 transition-all duration-300">
+          <a href="#hero" className="justify-self-start flex items-center gap-2.5 pl-1 group shrink-0 whitespace-nowrap">
             <span className="relative flex h-2.5 w-2.5">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
@@ -1282,7 +1445,7 @@ export default function App() {
           </a>
 
           {/* Desktop Navigation */}
-          <div className="hidden xl:flex items-center gap-0.5 shrink-0 whitespace-nowrap bg-slate-900/70 p-1 rounded-full border border-slate-800">
+          <div className="hidden min-[1152px]:flex items-center gap-0.5 shrink-0 whitespace-nowrap bg-slate-900/70 p-1 rounded-full border border-slate-800">
             <a href="#about" className="hover-shine flex items-center gap-1.5 px-2.5 py-2 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
               <User size={13} className="text-emerald-400" />
               <span>Profile</span>
@@ -1313,53 +1476,64 @@ export default function App() {
             </a>
           </div>
 
-          {/* Social Links */}
-          <div className="hidden sm:flex items-center gap-2 shrink-0 ml-auto xl:ml-0 whitespace-nowrap">
-            <a
-              href={instagramUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="hover-shine inline-flex items-center gap-1.5 px-2.5 py-2 rounded-full bg-pink-600/20 hover:bg-gradient-to-tr hover:from-amber-400 hover:via-pink-600 hover:to-purple-600 text-pink-400 hover:text-white text-xs font-semibold border border-pink-500/40 transition-all shadow-sm"
-              title="Instagram Profile"
+          <div className="flex items-center justify-self-end gap-2 sm:gap-3">
+            {/* Social Links */}
+            <div className="hidden sm:flex items-center gap-1.5">
+              <a
+                href={instagramUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="hover-shine inline-flex items-center justify-center w-9 h-9 rounded-full bg-pink-600/20 hover:bg-gradient-to-tr hover:from-amber-400 hover:via-pink-600 hover:to-purple-600 text-pink-400 hover:text-white text-xs font-semibold border border-pink-500/40 transition-all shadow-sm"
+                title="Instagram Profile"
+              >
+                <TechIcons.Instagram />
+                <span className="sr-only">Instagram</span>
+              </a>
+              <a
+                href={linkedinUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="hover-shine inline-flex items-center justify-center w-9 h-9 rounded-full bg-blue-600/20 hover:bg-blue-600 text-blue-400 hover:text-white text-xs font-semibold border border-blue-500/40 transition-all shadow-sm"
+                title="LinkedIn Profile"
+              >
+                <TechIcons.LinkedIn />
+                <span className="sr-only">LinkedIn</span>
+              </a>
+              <a
+                href={githubUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="hover-shine inline-flex items-center justify-center w-9 h-9 rounded-full bg-slate-800/90 hover:bg-emerald-500 hover:text-black text-slate-200 text-xs font-semibold border border-slate-700 transition-all shadow-sm"
+                title="GitHub Profile"
+              >
+                <Code2 size={14} />
+                <span className="sr-only">GitHub</span>
+              </a>
+            </div>
+  
+            <div className="flex shrink-0 items-center rounded-full border border-slate-700 bg-slate-950/60 p-1" role="group" aria-label={t("Bahasa", "Language")}>
+              {["id", "en"].map(code => (
+                <button key={code} type="button" lang={code} aria-label={code === "id" ? "Bahasa Indonesia" : "English"}
+                  aria-pressed={language === code} onClick={() => setLanguage(code)}
+                  className={`rounded-full px-2.5 py-1.5 text-xs font-bold uppercase ${language === code ? "bg-emerald-400 text-slate-950" : "text-slate-300 hover:text-white"}`}>
+                  {code}
+                </button>
+              ))}
+            </div>
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="hover-shine min-[1152px]:hidden p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white"
+              aria-label={t("Menu navigasi", "Navigation menu")} aria-expanded={mobileMenuOpen}
             >
-              <TechIcons.Instagram />
-              <span className="hidden xl:inline">Instagram</span>
-            </a>
-            <a
-              href={linkedinUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="hover-shine inline-flex items-center gap-1.5 px-2.5 py-2 rounded-full bg-blue-600/20 hover:bg-blue-600 text-blue-400 hover:text-white text-xs font-semibold border border-blue-500/40 transition-all shadow-sm"
-              title="LinkedIn Profile"
-            >
-              <TechIcons.LinkedIn />
-              <span className="hidden xl:inline">LinkedIn</span>
-            </a>
-            <a
-              href={githubUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="hover-shine inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-slate-800/90 hover:bg-emerald-500 hover:text-black text-slate-200 text-xs font-semibold border border-slate-700 transition-all shadow-sm"
-              title="GitHub Profile"
-            >
-              <Code2 size={14} />
-              <span className="hidden xl:inline">GitHub</span>
-            </a>
+              {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
           </div>
-
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="hover-shine xl:hidden p-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white"
-            aria-label="Toggle Navigation" aria-expanded={mobileMenuOpen}
-          >
-            {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-          </button>
         </nav>
       </header>
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="fixed top-24 left-4 right-4 max-h-[75vh] overflow-y-auto z-40 p-5 rounded-2xl border border-slate-800 bg-[#0c1017]/95 backdrop-blur-2xl xl:hidden shadow-2xl flex flex-col gap-2.5">
+        <div className="fixed top-24 left-4 right-4 max-h-[75vh] overflow-y-auto z-40 p-5 rounded-2xl border border-slate-800 bg-[#0c1017]/95 backdrop-blur-2xl min-[1152px]:hidden shadow-2xl flex flex-col gap-2.5">
           <a href="#about" onClick={() => setMobileMenuOpen(false)} className="hover-shine flex items-center gap-3 px-4 py-2 rounded-xl text-sm text-slate-200 hover:bg-slate-800">
             <User size={15} className="text-emerald-400" /> Profile & Bio
           </a>
@@ -1445,7 +1619,7 @@ export default function App() {
             </div>
 
             <p className="text-sm sm:text-base text-slate-300 max-w-xl mx-auto leading-relaxed mb-8">
-              Membangun sistem web modular, pipeline integrasi database performa tinggi, dan inferensi visi komputer industri.
+              {t("Membangun sistem web modular, pipeline integrasi database performa tinggi, dan inferensi visi komputer industri.", "I build modular web systems, high-performance database integrations and computer vision applications for industry.")}
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
@@ -1453,7 +1627,7 @@ export default function App() {
                 href="#about"
                 className="hover-shine inline-flex items-center gap-2 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold px-6 py-3 rounded-xl transition-all shadow-lg shadow-emerald-500/25 hover:-translate-y-0.5 text-sm"
               >
-                Tentang Saya <ChevronRight size={16} />
+                {t("Tentang Saya", "About me")} <ChevronRight size={16} />
               </a>
               <a
                 href={instagramUrl}
@@ -1491,64 +1665,30 @@ export default function App() {
           {/* Avatar Profile Card */}
           <div className="lg:col-span-5 flex flex-col items-center justify-center">
             <div 
-              onMouseEnter={() => setIsWaving(true)}
-              onMouseLeave={() => setIsWaving(false)}
-              onClick={() => setIsWaving(!isWaving)}
+              onPointerEnter={event => { if (event.pointerType === "mouse") setIsWaving(true); }}
+              onPointerLeave={event => { if (event.pointerType === "mouse") setIsWaving(false); }}
+              onClick={() => setIsWaving(active => !active)}
               className="relative group cursor-pointer"
             >
               <div className="absolute -inset-1.5 bg-gradient-to-tr from-yellow-400 via-pink-500 via-purple-600 to-cyan-400 rounded-3xl blur-md opacity-30 group-hover:opacity-60 group-hover:scale-105 transition-all duration-500" />
               
-              <div className="relative w-64 h-84 sm:w-72 sm:h-96 rounded-3xl bg-[#0b0e17] border-2 border-slate-700/80 p-3 overflow-hidden flex flex-col items-center justify-between shadow-2xl">
-                
-                {/* Layer 1: Foto Profil Utama Pria */}
-                <div className={`w-full h-5/6 rounded-2xl overflow-hidden border border-slate-700/50 relative bg-[#0f1422] flex items-center justify-center transition-all duration-500 ${
-                  isWaving ? 'opacity-0 scale-95 pointer-events-none' : 'opacity-100 scale-100'
-                }`}>
-                  <img
-                    src="/zulfanlutfi.png"
-                    alt="Zulfan Lutfiansyah"
-                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e17] via-transparent to-transparent flex flex-col justify-end p-3 pointer-events-none">
-                    <span className="text-[11px] font-mono text-emerald-400 flex items-center gap-1.5">
-                      <Sparkles size={12} /> Arahkan Kursor / Sentuh Foto
-                    </span>
-                  </div>
+
+                <div aria-hidden={!showGreeting} className={`pointer-events-none absolute inset-x-0 bottom-full z-10 mb-2 flex justify-center transition-all duration-500 ease-out ${showGreeting ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1"}`}>
+                  <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r from-pink-600 to-purple-700 px-3.5 py-2 text-xs font-semibold text-white shadow-lg motion-safe:animate-bounce">
+                    <MessageSquare size={13} /> {t("Hai! Senang Bertemu Kamu 👋", "Hi! Nice to meet you 👋")}
+                  </span>
                 </div>
-
-                {/* Layer 2: Video Animasi.mp4 dari Public Folder */}
-                <div className={`absolute inset-3 bottom-14 rounded-2xl overflow-hidden border-2 border-pink-500/70 bg-[#0d1322] flex flex-col items-center justify-between p-2.5 transition-all duration-500 shadow-2xl ${
-                  isWaving ? 'opacity-100 scale-100' : 'opacity-0 scale-105 pointer-events-none'
-                }`}>
-                  <div className="px-4 py-1.5 rounded-full bg-gradient-to-r from-pink-500 to-purple-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-pink-500/40 backdrop-blur-md animate-bounce z-10">
-                    <MessageSquare size={13} />
-                    <span>Hai! Senang Bertemu Kamu 👋</span>
-                  </div>
-
-                  {/* Video Player - Picture in Picture dimatikan */}
-                  <div className="relative w-full flex-1 flex items-center justify-center my-0.5 overflow-hidden rounded-xl bg-black/40">
-                    <video
-                      src="/Animasi.mp4"
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      disablePictureInPicture
-                      controlsList="nodownload nofullscreen noremoteplayback"
-                      className="w-full h-full object-cover rounded-xl pointer-events-none"
-                    />
-                  </div>
-
-                  <div className="w-full text-center pt-1 border-t border-white/10 flex items-center justify-between text-xs font-mono z-10">
-                    <span className="font-bold text-pink-300 flex items-center gap-1">
-                      @zulfanlutfiansyah <CheckCircle2 size={13} className="text-cyan-400 inline" />
-                    </span>
-                    <span className="text-[10px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                      Video Live
-                    </span>
-                  </div>
-                </div>
-
+              <div className="relative w-64 sm:w-72 sm:h-96 rounded-3xl bg-[#0b0e17] border-2 border-slate-700/80 p-3 overflow-hidden flex flex-col items-center justify-between shadow-2xl">
+                <button type="button" aria-label={t("Animasi sapaan Zulfan", "Zulfan’s animated greeting")} aria-pressed={isWaving}
+                  className={`relative block w-full aspect-square sm:aspect-auto sm:h-5/6 overflow-hidden rounded-2xl border bg-[#0f1422] transition-colors duration-500 ${showGreeting ? 'border-pink-500/70' : 'border-slate-700/50'}`}>
+                  <img src="/zulfanlutfi.png" alt="Zulfan Lutfiansyah" className="absolute inset-0 w-full h-full object-cover" />
+                  <video ref={greetingVideo} src="/Animasi.mp4" preload="metadata" loop muted playsInline disablePictureInPicture
+                    onPlaying={() => setVideoReady(true)}
+                    className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ease-in-out ${showGreeting ? 'opacity-100' : 'opacity-0'}`} />
+                  <span aria-hidden={showGreeting} className={`absolute inset-0 flex items-end gap-1.5 bg-gradient-to-t from-[#0b0e17] via-transparent to-transparent p-3 text-[11px] font-mono text-emerald-400 transition-opacity duration-500 ${showGreeting ? 'opacity-0' : 'opacity-100'}`}>
+                    <Sparkles size={12} /> {t("Arahkan Kursor / Sentuh Foto", "Hover over or tap the photo")}
+                  </span>
+                </button>
                 {/* Card Footer Bar */}
                 <div className="w-full py-2 flex items-center justify-between px-2 text-xs font-mono">
                   <span className="text-white font-bold flex items-center gap-1">
@@ -1561,7 +1701,7 @@ export default function App() {
               </div>
             </div>
             <span className="text-[11px] font-mono text-slate-500 mt-3">
-              💡 Arahkan kursor atau sentuh foto untuk animasi sapaan
+              {t("💡 Arahkan kursor atau sentuh foto untuk animasi sapaan", "💡 Hover over or tap the photo for a greeting")}
             </span>
           </div>
 
@@ -1571,22 +1711,22 @@ export default function App() {
                 <Sparkles size={13} /> Introduction
               </div>
               <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-5 leading-tight">
-                Halo, Saya Zulfan Lutfiansyah.
+                {t("Halo, Saya Zulfan Lutfiansyah.", "Hi, I’m Zulfan Lutfiansyah.")}
               </h2>
               <p className="text-slate-300 text-sm sm:text-base leading-relaxed mb-4">
-                Mahasiswa Sistem Informasi Industri Otomotif di Politeknik STMI Jakarta yang saat ini sedang menjalani <em>Internship</em> di PT Gemala Kempa Daya pada Divisi IT sebagai <em>Full-Stack Developer</em>. Memiliki minat mendalam pada rekayasa perangkat lunak skala penuh, integrasi database industri, serta pengembangan sistem berbasis <em>Computer Vision</em> dan IoT.
+                {t("Mahasiswa Sistem Informasi Industri Otomotif di Politeknik STMI Jakarta yang saat ini sedang menjalani", "I study Automotive Industrial Information Systems at Politeknik STMI Jakarta and am completing an")} <em>{t("Internship", "internship")}</em> {t("di PT Gemala Kempa Daya pada Divisi IT sebagai", "in the IT division at PT Gemala Kempa Daya as a")} <em>Full-Stack Developer</em>{t(". Memiliki minat mendalam pada rekayasa perangkat lunak skala penuh, integrasi database industri, serta pengembangan sistem berbasis", ". My interests include full-stack engineering, industrial database integration and systems built with")} <em>Computer Vision</em> {t("dan IoT.", "and IoT.")}
               </p>
               <p className="text-slate-400 text-sm leading-relaxed mb-8">
-                Terbiasa membangun antarmuka web modern dengan React JS & Tailwind, backend andal dengan Laravel/PHP dan MySQL di Laragon, serta implementasi automasi alur kerja industri.
+                {t("Terbiasa membangun antarmuka web modern dengan React JS & Tailwind, backend andal dengan Laravel/PHP dan MySQL di Laragon, serta implementasi automasi alur kerja industri.", "I build web interfaces with React and Tailwind, develop backends with Laravel, PHP and MySQL on Laragon, and automate industrial workflows.")}
               </p>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 font-mono text-xs mb-6">
                 <div className="p-3.5 rounded-xl border border-slate-800 bg-slate-900/60">
-                  <div className="text-slate-400 text-[10px] uppercase">Domisili</div>
+                  <div className="text-slate-400 text-[10px] uppercase">{t("Domisili", "Based in")}</div>
                   <div className="text-white font-semibold flex items-center gap-1 mt-0.5"><MapPin size={12} className="text-emerald-400" /> Jakarta, ID</div>
                 </div>
                 <div className="p-3.5 rounded-xl border border-slate-800 bg-slate-900/60">
-                  <div className="text-slate-400 text-[10px] uppercase">Fokus Bidang</div>
+                  <div className="text-slate-400 text-[10px] uppercase">{t("Fokus Bidang", "Focus")}</div>
                   <div className="text-white font-semibold mt-0.5">Full-Stack & AI</div>
                 </div>
                 <div className="p-3.5 rounded-xl border border-slate-800 bg-slate-900/60 col-span-2 sm:col-span-1">
@@ -1610,7 +1750,7 @@ export default function App() {
                   rel="noreferrer"
                   className="hover-shine inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600/20 border border-blue-500/40 text-blue-300 hover:bg-blue-600 hover:text-white transition-all text-xs font-semibold"
                 >
-                  <TechIcons.LinkedIn /> Profil LinkedIn
+                  <TechIcons.LinkedIn /> {t("Profil LinkedIn", "LinkedIn profile")}
                 </a>
                 <a
                   href={githubUrl}
@@ -1618,7 +1758,7 @@ export default function App() {
                   rel="noreferrer"
                   className="hover-shine inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 hover:text-white transition-all text-xs font-mono"
                 >
-                  <Code2 size={14} /> Profil GitHub
+                  <Code2 size={14} /> {t("Profil GitHub", "GitHub profile")}
                 </a>
               </div>
             </div>
@@ -1634,7 +1774,7 @@ export default function App() {
           <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-emerald-400">
             <Sparkles size={14} /> Full Active Stack
           </div>
-          <span className="text-xs font-mono text-slate-500 hidden sm:inline">Klik kartu untuk lihat detail & contoh kode</span>
+          <span className="text-xs font-mono text-slate-500 hidden sm:inline">{t("Klik kartu untuk lihat detail & contoh kode", "Select a card for details and code samples")}</span>
         </div>
 
         <div className="flex overflow-hidden py-2">
@@ -1691,7 +1831,7 @@ export default function App() {
             <Briefcase size={13} /> Career & Journey
           </div>
           <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Experience Tree</h2>
-          <p className="text-slate-400 text-sm mt-2">Rekam jejak pengalaman profesional, riset, dan organisasi.</p>
+          <p className="text-slate-400 text-sm mt-2">{t("Rekam jejak pengalaman profesional, riset, dan organisasi.", "My work, research and student organization experience.")}</p>
         </div>
 
         <div className="relative">
@@ -1701,7 +1841,7 @@ export default function App() {
 
           <div className="space-y-12 md:space-y-16">
             {experienceData.map((exp, index) => (
-              <ExperienceItem key={index} exp={exp} index={index} />
+              <ExperienceItem t={t} key={index} exp={exp} index={index} />
             ))}
           </div>
         </div>
@@ -1714,11 +1854,11 @@ export default function App() {
             <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-pink-400 mb-2">
               <Award size={13} /> Credentials & Licenses
             </div>
-            <h2 className="font-heading text-2xl sm:text-3xl font-bold text-white tracking-tight">Sertifikat Kompetensi</h2>
-            <p className="text-xs font-mono text-slate-400 mt-1">Klik salah satu sertifikat untuk melihat pratinjau dokumen</p>
+            <h2 className="font-heading text-2xl sm:text-3xl font-bold text-white tracking-tight">{t("Sertifikat Kompetensi", "Certifications")}</h2>
+            <p className="text-xs font-mono text-slate-400 mt-1">{t("Klik salah satu sertifikat untuk melihat pratinjau dokumen", "Select a certificate to preview the document")}</p>
           </div>
           <span className="text-xs font-mono text-emerald-400 flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-lg w-fit">
-            <CheckCircle2 size={14} /> Terverifikasi Resmi
+            <CheckCircle2 size={14} /> {t("Terverifikasi Resmi", "Officially verified")}
           </span>
         </div>
 
@@ -1731,7 +1871,7 @@ export default function App() {
             >
               <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity">
                 <span className="flex items-center gap-1 text-[11px] font-mono text-pink-400 bg-pink-500/10 px-2.5 py-1 rounded-lg border border-pink-500/20">
-                  <Eye size={12} /> Buka Pratinjau
+                  <Eye size={12} /> {t("Buka Pratinjau", "Preview certificate")}
                 </span>
               </div>
 
@@ -1748,10 +1888,10 @@ export default function App() {
                 </div>
 
                 <h3 className="text-base font-bold text-white mb-2 leading-snug group-hover:text-pink-300 transition-colors">
-                  {cert.title}
+                  {t(cert.title, cert.titleEn)}
                 </h3>
                 <p className="text-xs text-slate-400 font-mono mb-4">
-                  Penerbit: {cert.issuer}
+                  {t("Penerbit:", "Issued by:")} {cert.issuer}
                 </p>
               </div>
 
@@ -1780,16 +1920,16 @@ export default function App() {
                   <Award size={13} /> {selectedCert.tag} • {selectedCert.year}
                 </div>
                 <h3 className="text-xl sm:text-2xl font-bold text-white leading-snug">
-                  {selectedCert.title}
+                  {t(selectedCert.title, selectedCert.titleEn)}
                 </h3>
                 <p className="text-xs font-mono text-slate-400 mt-1">
-                  Penerbit: {selectedCert.issuer} | ID Kredensial: {selectedCert.code}
+                  {t("Penerbit:", "Issued by:")} {selectedCert.issuer} {t("| ID Kredensial:", "| Credential ID:")} {selectedCert.code}
                 </p>
               </div>
               <button
                 onClick={() => setSelectedCert(null)}
                 className="hover-shine p-2 rounded-full bg-slate-800/80 text-slate-400 hover:text-white hover:bg-slate-700 transition-colors"
-                title="Tutup (Esc)"
+                title={t("Tutup (Esc)", "Close (Esc)")}
               >
                 <X size={20} />
               </button>
@@ -1798,7 +1938,7 @@ export default function App() {
             <div className="w-full h-64 sm:h-96 rounded-2xl overflow-hidden border border-slate-700 bg-slate-900 relative flex items-center justify-center group">
               <img
                 src={selectedCert.image}
-                alt={selectedCert.title}
+                alt={t(selectedCert.title, selectedCert.titleEn)}
                 className="w-full h-full object-contain"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
@@ -1806,7 +1946,7 @@ export default function App() {
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
               <span className="text-xs font-mono text-emerald-400 flex items-center gap-1.5">
-                <CheckCircle2 size={15} /> Kredensial Terotentikasi Resmi
+                <CheckCircle2 size={15} /> {t("Kredensial Terotentikasi Resmi", "Verified credential")}
               </span>
               <div className="flex items-center gap-3">
                 <a
@@ -1815,13 +1955,13 @@ export default function App() {
                   rel="noreferrer"
                   className="hover-shine inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-colors"
                 >
-                  <ExternalLink size={14} /> Buka Tab Baru
+                  <ExternalLink size={14} /> {t("Buka Tab Baru", "Open in new tab")}
                 </a>
                 <button
                   onClick={() => setSelectedCert(null)}
                   className="hover-shine px-5 py-2 rounded-xl bg-pink-500 hover:bg-pink-400 text-black text-xs font-bold transition-colors"
                 >
-                  Tutup
+                  {t("Tutup", "Close")}
                 </button>
               </div>
             </div>
@@ -1861,19 +2001,19 @@ export default function App() {
               <button
                 onClick={() => setSelectedSkill(null)}
                 className="hover-shine p-2 rounded-full bg-slate-800/80 text-slate-400 hover:text-white hover:bg-slate-700 transition-colors flex-shrink-0"
-                title="Tutup (Esc)"
+                title={t("Tutup (Esc)", "Close (Esc)")}
               >
                 <X size={20} />
               </button>
             </div>
 
             <p className="text-slate-300 text-sm leading-relaxed">
-              {skillDetails[selectedSkill].description}
+              {t(skillDetails[selectedSkill].description, skillDetails[selectedSkill].descriptionEn)}
             </p>
 
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-emerald-400 mb-2.5">
-                <Terminal size={13} /> Contoh Implementasi
+                <Terminal size={13} /> {t("Contoh Implementasi", "Code example")}
               </div>
               <CodeBlock
                 code={skillDetails[selectedSkill].code}
@@ -1885,11 +2025,11 @@ export default function App() {
       )}
 
       {/* Quiz Interaktif */}
-      <QuizSection />
+      <QuizSection t={t} />
 
       {/* Demo Motor Belt AI */}
       {motorBeltDemoOpen && (
-        <MotorBeltDemoModal onClose={() => setMotorBeltDemoOpen(false)} fullAppUrl={motorBeltAppUrl} />
+        <MotorBeltDemoModal t={t} onClose={() => setMotorBeltDemoOpen(false)} fullAppUrl={motorBeltAppUrl} />
       )}
 
       {/* Projects Showcase */}
@@ -1897,16 +2037,16 @@ export default function App() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
           <div>
             <div className="text-xs font-mono uppercase tracking-widest text-emerald-400 mb-2">Showcase</div>
-            <h2 className="font-heading text-2xl sm:text-3xl font-bold text-white tracking-tight">Katalog Proyek Terpilih</h2>
+            <h2 className="font-heading text-2xl sm:text-3xl font-bold text-white tracking-tight">{t("Katalog Proyek Terpilih", "Selected projects")}</h2>
           </div>
           <span className="text-xs font-mono text-slate-400 bg-slate-800/50 border border-slate-700/60 px-3 py-1.5 rounded-lg w-fit">
-            Terhubung MySQL Laragon
+            {t("Terhubung MySQL Laragon", "Laragon MySQL connection")}
           </span>
         </div>
 
         {loading ? (
           <div className="py-20 text-center text-slate-500 font-mono text-sm">
-            Memuat data proyek langsung dari Laragon MySQL...
+            {t("Memuat data proyek langsung dari Laragon MySQL...", "Loading projects from Laragon MySQL...")}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1927,7 +2067,7 @@ export default function App() {
                           target="_blank"
                           rel="noreferrer"
                           className="hover:text-white transition-colors p-1"
-                          title="Lihat Source Code di GitHub"
+                          title={t("Lihat Source Code di GitHub", "View source code on GitHub")}
                         >
                           <Code2 size={18} />
                         </a>
@@ -1938,7 +2078,7 @@ export default function App() {
                           target="_blank"
                           rel="noreferrer"
                           className="hover:text-white transition-colors p-1"
-                          title="Lihat Demo Langsung"
+                          title={t("Lihat Demo Langsung", "View live demo")}
                         >
                           <ArrowUpRight size={18} />
                         </a>
@@ -1946,10 +2086,10 @@ export default function App() {
                     </div>
                   </div>
                   <h3 className="text-xl font-bold text-white mb-3 group-hover:text-emerald-400 transition-colors">
-                    {item.title}
+                    {t(item.title, item.titleEn ?? item.title_en)}
                   </h3>
                   <p className="text-slate-400 text-sm leading-relaxed mb-6">
-                    {item.description}
+                    {t(item.description, item.descriptionEn ?? item.description_en)}
                   </p>
                 </div>
 
@@ -1970,7 +2110,7 @@ export default function App() {
                       onClick={() => setMotorBeltDemoOpen(true)}
                       className="hover-shine flex-1 inline-flex items-center justify-center gap-2 bg-indigo-500 hover:bg-indigo-400 text-white font-bold px-4 py-2.5 rounded-xl transition-all text-xs shadow-md shadow-indigo-500/25"
                     >
-                      <Cpu size={15} /> Coba Demo Interaktif
+                      <Cpu size={15} /> {t("Coba Demo Interaktif", "Try the interactive demo")}
                     </button>
                     <a
                       href={motorBeltAppUrl}
@@ -1978,7 +2118,7 @@ export default function App() {
                       rel="noreferrer"
                       className="hover-shine flex-1 inline-flex items-center justify-center gap-2 border border-slate-700 bg-slate-800/60 hover:bg-slate-800 text-slate-200 px-4 py-2.5 rounded-xl transition-all text-xs font-semibold"
                     >
-                      <ArrowUpRight size={15} /> Buka Aplikasi Lengkap
+                      <ArrowUpRight size={15} /> {t("Buka Aplikasi Lengkap", "Open full app")}
                     </a>
                   </div>
                 )}
@@ -1992,9 +2132,9 @@ export default function App() {
       <section id="contact" className="py-16 sm:py-24 border-t border-slate-800/80 max-w-6xl mx-auto px-6">
         <div className="p-8 sm:p-12 rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900/60 to-slate-950/80 flex flex-col md:flex-row items-start md:items-center justify-between gap-8 relative overflow-hidden">
           <div className="max-w-xl">
-            <h3 className="font-heading text-2xl sm:text-3xl font-black text-white mb-3">Siap berkolaborasi dalam proyek baru?</h3>
+            <h3 className="font-heading text-2xl sm:text-3xl font-black text-white mb-3">{t("Siap berkolaborasi dalam proyek baru?", "Have a project in mind?")}</h3>
             <p className="text-slate-400 text-sm sm:text-base leading-relaxed">
-              Terbuka untuk kolaborasi pengembangan full-stack web, integrasi database, dan sistem cerdas otomasi.
+              {t("Terbuka untuk kolaborasi pengembangan full-stack web, integrasi database, dan sistem cerdas otomasi.", "I’m open to collaborations on full-stack web development, database integration and intelligent automation.")}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -2028,7 +2168,7 @@ export default function App() {
               rel="noreferrer"
               className="hover-shine inline-flex items-center gap-2 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold px-6 py-3 rounded-xl transition-all text-sm shadow-md shadow-emerald-500/20"
             >
-              <Mail size={16} /> Hubungi Langsung
+              <Mail size={16} /> {t("Hubungi Langsung", "Email me")}
             </a>
           </div>
         </div>
@@ -2037,11 +2177,11 @@ export default function App() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
           <div className="p-6 sm:p-8 rounded-3xl border border-slate-800 bg-[#0c1017]">
             <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2">
-              <MessageSquare size={13} /> Tinggalkan Pesan
+              <MessageSquare size={13} /> {t("Tinggalkan Pesan", "Leave a message")}
             </div>
-            <h3 className="font-heading text-lg sm:text-xl font-bold text-white mb-1">Kirim Pesan ke Saya</h3>
+            <h3 className="font-heading text-lg sm:text-xl font-bold text-white mb-1">{t("Kirim Pesan ke Saya", "Send me a message")}</h3>
             <p className="text-slate-400 text-xs leading-relaxed mb-5">
-              Pesan kamu akan tersimpan dan tampil di sebelah kanan — namamu otomatis disamarkan demi privasi.
+              {t("Pesan kamu akan tersimpan dan tampil di sebelah kanan — namamu otomatis disamarkan demi privasi.", "Your message will appear in the guestbook. Your name is masked for privacy.")}
             </p>
 
             <form onSubmit={handleMessageSubmit} className="space-y-3.5">
@@ -2049,7 +2189,7 @@ export default function App() {
                 <input
                   type="text"
                   required
-                  placeholder="Nama kamu"
+                  placeholder={t("Nama kamu", "Your name")}
                   value={messageForm.name}
                   onChange={(e) => setMessageForm((f) => ({ ...f, name: e.target.value }))}
                   className="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/60 transition-colors"
@@ -2057,7 +2197,7 @@ export default function App() {
                 <input
                   type="email"
                   required
-                  placeholder="Email kamu"
+                  placeholder={t("Email kamu", "Your email")}
                   value={messageForm.email}
                   onChange={(e) => setMessageForm((f) => ({ ...f, email: e.target.value }))}
                   className="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/60 transition-colors"
@@ -2066,7 +2206,7 @@ export default function App() {
               <textarea
                 required
                 rows={4}
-                placeholder="Tulis pesan, pertanyaan, atau ajakan kolaborasi..."
+                placeholder={t("Tulis pesan, pertanyaan, atau ajakan kolaborasi...", "Write a message, ask a question or suggest a collaboration...")}
                 value={messageForm.message}
                 onChange={(e) => setMessageForm((f) => ({ ...f, message: e.target.value }))}
                 className="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-700 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/60 transition-colors resize-none"
@@ -2077,11 +2217,11 @@ export default function App() {
                 className="hover-shine w-full inline-flex items-center justify-center gap-2 bg-cyan-400 hover:bg-cyan-300 disabled:opacity-60 text-slate-950 font-bold px-6 py-3 rounded-xl transition-all text-sm shadow-lg shadow-cyan-500/20"
               >
                 <Send size={15} />
-                {messageStatus === "sending" ? "Mengirim..." : "Kirim Pesan"}
+                {messageStatus === "sending" ? t("Mengirim...", "Sending...") : t("Kirim Pesan", "Send message")}
               </button>
               {messageStatus === "success" && (
                 <p className="text-emerald-400 text-xs font-medium flex items-center gap-1.5">
-                  <CheckCircle2 size={14} /> Pesan terkirim! Terima kasih sudah mampir 🙌
+                  <CheckCircle2 size={14} /> {t("Pesan terkirim! Terima kasih sudah mampir 🙌", "Message sent! Thanks for stopping by 🙌")}
                 </p>
               )}
             </form>
@@ -2089,25 +2229,25 @@ export default function App() {
 
           <div className="p-6 sm:p-8 rounded-3xl border border-slate-800 bg-[#0c1017] flex flex-col">
             <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-pink-400 mb-2">
-              <Eye size={13} /> Pesan dari Pengunjung
+              <Eye size={13} /> {t("Pesan dari Pengunjung", "Visitor messages")}
             </div>
-            <h3 className="font-heading text-lg sm:text-xl font-bold text-white mb-1">Yang Sudah Mampir & Berkirim Pesan</h3>
+            <h3 className="font-heading text-lg sm:text-xl font-bold text-white mb-1">{t("Yang Sudah Mampir & Berkirim Pesan", "Guestbook")}</h3>
             <p className="text-slate-400 text-xs leading-relaxed mb-5">
-              Nama pengirim otomatis disamarkan (mis. <span className="font-mono text-slate-300">Z***n</span>) untuk menjaga privasi.
+              {t("Nama pengirim otomatis disamarkan (mis.", "Sender names are masked (for example,")} <span className="font-mono text-slate-300">Z***n</span>{t(") untuk menjaga privasi.", ") to protect their privacy.")}
             </p>
 
             <div className="flex flex-col gap-3 max-h-[360px] overflow-y-auto pr-1">
               {messagesLoading ? (
-                <div className="py-10 text-center text-slate-500 font-mono text-xs">Memuat pesan...</div>
+                <div className="py-10 text-center text-slate-500 font-mono text-xs">{t("Memuat pesan...", "Loading messages...")}</div>
               ) : visitorMessages.length === 0 ? (
-                <div className="py-10 text-center text-slate-500 font-mono text-xs">Belum ada pesan masuk. Jadilah yang pertama!</div>
+                <div className="py-10 text-center text-slate-500 font-mono text-xs">{t("Belum ada pesan masuk. Jadilah yang pertama!", "No messages yet. Be the first to leave one!")}</div>
               ) : (
                 visitorMessages.map((msg) => (
                   <div key={msg.id} className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
                     <div className="flex items-center justify-between mb-1.5">
                       <span className="text-sm font-bold text-cyan-300 font-mono">{msg.name}</span>
                       <span className="text-[10px] font-mono text-slate-500">
-                        {new Date(msg.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
+                        {new Date(msg.created_at).toLocaleDateString(t("id-ID", "en-US"), { day: "numeric", month: "short", year: "numeric" })}
                       </span>
                     </div>
                     <p className="text-slate-300 text-sm leading-relaxed">{msg.message}</p>
@@ -2121,7 +2261,7 @@ export default function App() {
 
       {/* Footer */}
       <footer className="py-8 border-t border-slate-800/80 text-center font-mono text-xs text-slate-500">
-        © {new Date().getFullYear()} Zulfan Lutfiansyah (Pyyy12) • React Vite & Laragon MySQL
+        © {new Date().getFullYear()} Zulfan Lutfiansyah (Pyyy12)
       </footer>
     </div>
   );
