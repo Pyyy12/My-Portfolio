@@ -1,3 +1,4 @@
+import { supabase } from './supabase';
 import React, { useState, useEffect, useRef } from 'react';
 import { 
   Terminal, 
@@ -1244,6 +1245,7 @@ export default function App() {
 
   const [visitorMessages, setVisitorMessages] = useState([]);
   const [messagesLoading, setMessagesLoading] = useState(true);
+  const [messagesError, setMessagesError] = useState(false);
   const [messageForm, setMessageForm] = useState({ name: "", email: "", message: "" });
   const [messageStatus, setMessageStatus] = useState("idle");
 
@@ -1290,69 +1292,42 @@ export default function App() {
       .join(" ");
   };
 
-  useEffect(() => {
-    fetch("http://localhost/portfolio-api/messages.php")
-      .then((res) => res.json())
-      .then((data) => {
-        setVisitorMessages(Array.isArray(data) ? data : []);
-        setMessagesLoading(false);
-      })
-      .catch((err) => {
-        console.warn("API Laragon (messages) belum aktif, memuat data cadangan:", err);
-        setVisitorMessages([
-          {
-            id: 1,
-            name: maskName("Rangga Saputra"),
-            message: "Portofolionya keren banget, animasi avatarnya niat! Semoga makin sukses ya Zulfan 🔥",
-            created_at: "2026-08-18 10:12:00"
-          },
-          {
-            id: 2,
-            name: maskName("Amelia Putri"),
-            message: "Kuisnya seru, dan project deteksi motor belt-nya menarik. Nice work!",
-            created_at: "2026-08-19 20:45:00"
-          }
-        ]);
-        setMessagesLoading(false);
-      });
-  }, []);
+  const loadMessages = async () => {
+    setMessagesLoading(true);
+    setMessagesError(false);
+    try {
+      const { data, error } = await supabase.from('messages')
+        .select('id,name:masked_name,message,created_at')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      setVisitorMessages(data ?? []);
+    } catch (err) {
+      console.error('Supabase messages:', err);
+      setMessagesError(true);
+    } finally {
+      setMessagesLoading(false);
+    }
+  };
+
+  useEffect(() => { loadMessages(); }, []);
 
   const handleMessageSubmit = async (e) => {
     e.preventDefault();
-    if (!messageForm.name.trim() || !messageForm.email.trim() || !messageForm.message.trim()) return;
-
-    setMessageStatus("sending");
+    if (messageStatus === 'sending' || !messageForm.name.trim() || !messageForm.email.trim() || !messageForm.message.trim()) return;
+    setMessageStatus('sending');
     try {
-      const res = await fetch("http://localhost/portfolio-api/messages.php", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(messageForm)
-      });
-      if (!res.ok) throw new Error("Gagal mengirim");
-      const result = await res.json();
-      const saved = result.data || {
-        id: Date.now(),
+      const { error } = await supabase.from('messages').insert({
         name: maskName(messageForm.name),
-        message: messageForm.message,
-        created_at: new Date().toISOString()
-      };
-      setVisitorMessages((prev) => [saved, ...prev]);
-      setMessageForm({ name: "", email: "", message: "" });
-      setMessageStatus("success");
+        email: messageForm.email.trim(),
+        message: messageForm.message.trim()
+      });
+      if (error) throw error;
+      setMessageForm({ name: '', email: '', message: '' });
+      setMessageStatus('success');
+      await loadMessages();
     } catch (err) {
-      console.warn("API Laragon (messages) belum aktif, menyimpan sementara di sisi klien:", err);
-      setVisitorMessages((prev) => [
-        {
-          id: Date.now(),
-          name: maskName(messageForm.name),
-          message: messageForm.message,
-          created_at: new Date().toISOString(),
-          isLocalPreview: true
-        },
-        ...prev
-      ]);
-      setMessageForm({ name: "", email: "", message: "" });
-      setMessageStatus("success");
+      console.error('Supabase insert:', err);
+      setMessageStatus('error');
     }
   };
 
@@ -1378,14 +1353,17 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    fetch('http://localhost/portfolio-api/projects.php')
-      .then((res) => res.json())
-      .then((data) => {
-        setProjects(data);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.warn('API Laragon belum aktif, memuat data cadangan:', err);
+    const loadProjects = async () => {
+      try {
+        const { data, error } = await supabase.from('projects').select('*').order('id', { ascending: true });
+        if (error) throw error;
+        setProjects((data ?? []).map(item => ({
+          ...item,
+          tech_stack: Array.isArray(item.tech_stack) ? item.tech_stack : typeof item.tech_stack === 'string' ? item.tech_stack.split(',').map(tech => tech.trim()).filter(Boolean) : [],
+          hasLiveDemo: item.has_live_demo ?? item.hasLiveDemo ?? false
+        })));
+      } catch (err) {
+        console.warn('Supabase projects unavailable; using fallback:', err);
         setProjects([
           {
             id: 1,
@@ -1419,8 +1397,11 @@ export default function App() {
             demo_url: "#"
           }
         ]);
+      } finally {
         setLoading(false);
-      });
+      }
+    };
+    loadProjects();
   }, []);
 
   useEffect(() => {
@@ -2256,6 +2237,9 @@ export default function App() {
                 <Send size={15} />
                 {messageStatus === "sending" ? t("Mengirim...", "Sending...") : t("Kirim Pesan", "Send message")}
               </button>
+              {messageStatus === "error" && (
+                <p role="alert" className="text-red-400 text-xs">{t("Pesan gagal dikirim. Silakan coba lagi.", "Message failed to send. Please try again.")}</p>
+              )}
               {messageStatus === "success" && (
                 <p className="text-emerald-400 text-xs font-medium flex items-center gap-1.5">
                   <CheckCircle2 size={14} /> {t("Pesan terkirim! Terima kasih sudah mampir 🙌", "Message sent! Thanks for stopping by 🙌")}
@@ -2276,13 +2260,15 @@ export default function App() {
             <div className="flex flex-col gap-3 max-h-[360px] overflow-y-auto pr-1">
               {messagesLoading ? (
                 <div className="py-10 text-center text-slate-500 font-mono text-xs">{t("Memuat pesan...", "Loading messages...")}</div>
+              ) : messagesError ? (
+                <button type="button" onClick={loadMessages} className="text-red-400 text-xs py-4">{t("Gagal memuat pesan. Coba lagi", "Failed to load messages. Retry")}</button>
               ) : visitorMessages.length === 0 ? (
                 <div className="py-10 text-center text-slate-500 font-mono text-xs">{t("Belum ada pesan masuk. Jadilah yang pertama!", "No messages yet. Be the first to leave one!")}</div>
               ) : (
                 visitorMessages.map((msg) => (
                   <div key={msg.id} className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
                     <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-sm font-bold text-cyan-300 font-mono">{msg.name}</span>
+                      <span className="text-sm font-bold text-cyan-300 font-mono">{msg.name?.includes("***") ? msg.name : maskName(msg.name)}</span>
                       <span className="text-[10px] font-mono text-slate-500">
                         {new Date(msg.created_at).toLocaleDateString(t("id-ID", "en-US"), { day: "numeric", month: "short", year: "numeric" })}
                       </span>
