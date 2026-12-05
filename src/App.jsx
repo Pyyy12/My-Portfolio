@@ -2199,7 +2199,7 @@ export default function App() {
             </div>
             <h3 className="font-heading text-lg sm:text-xl font-bold text-white mb-1">{t("Kirim Pesan ke Saya", "Send me a message")}</h3>
             <p className="text-slate-400 text-xs leading-relaxed mb-5">
-              {t("Pesan kamu akan tersimpan dan tampil di sebelah kanan — namamu otomatis disamarkan demi privasi.", "Your message will appear in the guestbook. Your name is masked for privacy.")}
+              {t("Pesan kamu akan tersimpan", "Your message will appear in the guestbook. Your name is masked for privacy.")}
             </p>
 
             <form onSubmit={handleMessageSubmit} className="space-y-3.5">
@@ -2252,9 +2252,9 @@ export default function App() {
             <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-pink-400 mb-2">
               <Eye size={13} /> {t("Pesan dari Pengunjung", "Visitor messages")}
             </div>
-            <h3 className="font-heading text-lg sm:text-xl font-bold text-white mb-1">{t("Yang Sudah Mampir & Berkirim Pesan", "Guestbook")}</h3>
+            <h3 className="font-heading text-lg sm:text-xl font-bold text-white mb-1">{t("TerimakasihYang Sudah Mampir", "Guestbook")}</h3>
             <p className="text-slate-400 text-xs leading-relaxed mb-5">
-              {t("Nama pengirim otomatis disamarkan (mis.", "Sender names are masked (for example,")} <span className="font-mono text-slate-300">Z***n</span>{t(") untuk menjaga privasi.", ") to protect their privacy.")}
+              
             </p>
 
             <div className="flex flex-col gap-3 max-h-[360px] overflow-y-auto pr-1">
