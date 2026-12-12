@@ -1228,35 +1228,238 @@ function withFeaturedProject(items) {
 }
 
 function ProjectPreviewModal({ t, onClose }) {
-  const [missing, setMissing] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [frameKey, setFrameKey] = useState(0);
   const closeRef = useRef(null);
+
+  const websiteUrl = featuredProject.demo_url;
+
   useEffect(() => {
     const previous = document.activeElement;
     const overflow = document.body.style.overflow;
+
     document.body.style.overflow = "hidden";
     closeRef.current?.focus();
-    return () => { document.body.style.overflow = overflow; previous?.focus(); };
+
+    return () => {
+      document.body.style.overflow = overflow;
+      previous?.focus();
+    };
   }, []);
+
+  const handleRefresh = () => {
+    setIsLoading(true);
+    setFrameKey((prev) => prev + 1);
+  };
+
   return (
-    <div onClick={onClose} className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-[fadeIn_0.2s_ease-out]">
-      <div role="dialog" aria-modal="true" aria-labelledby="project-preview-title" onClick={e => e.stopPropagation()} className="w-full max-w-3xl max-h-[90dvh] overflow-y-auto rounded-3xl border border-slate-700 bg-[#0d121d] p-5 sm:p-8 shadow-2xl space-y-5">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-[fadeIn_0.2s_ease-out]"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="project-preview-title"
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-6xl max-h-[94dvh] overflow-y-auto rounded-2xl sm:rounded-3xl border border-slate-700 bg-[#0d121d] p-4 sm:p-6 shadow-2xl space-y-4"
+      >
+        {/* Header Popup */}
         <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-mono uppercase tracking-wider text-emerald-400 mb-2">Web Application / Project Preview</p>
-            <h3 id="project-preview-title" className="text-xl sm:text-2xl font-bold text-white">{featuredProject.title}</h3>
-            <p className="text-sm text-slate-400 mt-2">{t(featuredProject.description, featuredProject.descriptionEn)}</p>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+              </span>
+
+              <p className="text-[10px] sm:text-xs font-mono uppercase tracking-wider text-emerald-400">
+                Web Application / Live Preview
+              </p>
+            </div>
+
+            <h3
+              id="project-preview-title"
+              className="text-xl sm:text-2xl font-bold text-white"
+            >
+              {featuredProject.title}
+            </h3>
+
+            <p className="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
+              {t(
+                featuredProject.description,
+                featuredProject.descriptionEn
+              )}
+            </p>
           </div>
-          <button ref={closeRef} type="button" onClick={onClose} aria-label={t("Tutup", "Close")} className="shrink-0 p-2 rounded-full bg-slate-800 hover:bg-slate-700 transition"><X size={20}/></button>
+
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={onClose}
+            aria-label={t("Tutup", "Close")}
+            className="shrink-0 p-2.5 rounded-full bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 active:scale-90 transition-all duration-200"
+          >
+            <X size={20} />
+          </button>
         </div>
-        <div className="rounded-2xl border border-slate-700 bg-slate-900 overflow-hidden">
-          {missing ? <div className="min-h-48 flex flex-col items-center justify-center gap-3 p-6 text-center text-slate-400"><Eye size={32}/>{t("Gambar preview belum tersedia. Silakan buka aplikasi lengkap.", "Preview image unavailable. Open the full application.")}</div> : <img src="/projects/finance-tracker.png" alt={t("Tampilan dashboard keuangan", "Finance dashboard preview")} onError={() => setMissing(true)} className="w-full max-h-[55vh] object-contain"/>}
+
+        {/* Mini Browser */}
+        <div className="rounded-xl sm:rounded-2xl border border-slate-700 bg-[#080c14] overflow-hidden shadow-xl">
+
+          {/* Browser Toolbar */}
+          <div className="flex items-center gap-2 sm:gap-4 px-3 sm:px-4 py-3 bg-[#151c2b] border-b border-slate-700/70">
+
+            {/* Browser Indicators */}
+            <div className="hidden sm:flex items-center gap-1.5 shrink-0">
+              <span className="w-2.5 h-2.5 rounded-full bg-red-400" />
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+            </div>
+
+            {/* Address Bar */}
+            <div className="flex-1 min-w-0 flex items-center gap-2 rounded-lg border border-slate-700/80 bg-[#0b101b] px-3 py-2">
+              <CheckCircle2
+                size={13}
+                className="text-emerald-400 shrink-0"
+              />
+
+              <span className="text-[10px] sm:text-xs font-mono text-slate-400 truncate">
+                {websiteUrl}
+              </span>
+            </div>
+
+            {/* Refresh Button */}
+            <button
+              type="button"
+              onClick={handleRefresh}
+              title={t("Muat ulang", "Refresh")}
+              aria-label={t("Muat ulang preview", "Refresh preview")}
+              className="shrink-0 p-2 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-slate-800 active:scale-90 transition-all duration-200"
+            >
+              <RotateCcw
+                size={16}
+                className={isLoading ? "animate-spin" : ""}
+              />
+            </button>
+
+            {/* Open New Tab */}
+            <a
+              href={websiteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={t("Buka tab baru", "Open new tab")}
+              aria-label={t("Buka tab baru", "Open new tab")}
+              className="shrink-0 p-2 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-slate-800 active:scale-90 transition-all duration-200"
+            >
+              <ExternalLink size={16} />
+            </a>
+          </div>
+
+          {/* Website Preview */}
+          <div className="relative w-full h-[55dvh] sm:h-[60dvh] bg-[#0b101b]">
+
+            {/* Loading Animation */}
+            {isLoading && (
+              <div
+                role="status"
+                className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-[#0b101b]"
+              >
+                <div className="relative w-12 h-12">
+                  <div className="absolute inset-0 rounded-full border-2 border-emerald-500/20" />
+
+                  <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-emerald-400 animate-spin" />
+                </div>
+
+                <div className="text-center">
+                  <p className="text-sm font-semibold text-white">
+                    {t(
+                      "Memuat aplikasi...",
+                      "Loading application..."
+                    )}
+                  </p>
+
+                  <p className="text-xs text-slate-500 mt-1">
+                    {t(
+                      "Menghubungkan ke website",
+                      "Connecting to website"
+                    )}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* Live Website Iframe */}
+            <iframe
+              key={frameKey}
+              src={websiteUrl}
+              title="Rupiah Finance Tracker Live Preview"
+              onLoad={() => setIsLoading(false)}
+              loading="eager"
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+              className="block w-full h-full border-0 bg-white"
+            />
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">{featuredProject.tech_stack.map(tech => <span key={tech} className="text-xs font-mono rounded-md border border-slate-700 bg-slate-800 px-3 py-1">{tech}</span>)}</div>
-        <div className="flex flex-col sm:flex-row justify-between gap-3 items-center">
-          <span className="text-xs text-emerald-400 flex items-center gap-2"><Eye size={15}/> {t("Pratinjau Sistem", "System preview")}</span>
-          <div className="flex flex-wrap gap-2">
-            <a href={featuredProject.demo_url} target="_blank" rel="noopener noreferrer" className="hover-shine inline-flex items-center gap-2 rounded-xl bg-slate-800 px-4 py-2 text-xs font-bold hover:bg-slate-700"><ExternalLink size={14}/> {t("Buka Aplikasi Lengkap", "Open full app")}</a>
-            <button type="button" onClick={onClose} className="hover-shine rounded-xl bg-emerald-400 text-slate-950 px-5 py-2 text-xs font-bold hover:bg-emerald-300">{t("Tutup", "Close")}</button>
+
+        {/* Technology Stack */}
+        <div className="flex flex-wrap items-center gap-2">
+          {featuredProject.tech_stack.map((tech) => (
+            <span
+              key={tech}
+              className="text-[10px] sm:text-xs font-mono rounded-md border border-slate-700 bg-slate-800 px-3 py-1 text-slate-300 hover:border-emerald-500/40 transition-colors"
+            >
+              {tech}
+            </span>
+          ))}
+        </div>
+
+        {/* Popup Footer */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-3 border-t border-slate-800">
+
+          <div className="flex flex-col gap-1">
+            <span className="text-xs text-emerald-400 flex items-center gap-2">
+              <Eye size={15} />
+
+              {t(
+                "Live Website Preview",
+                "Live Website Preview"
+              )}
+            </span>
+
+            <span className="text-[10px] sm:text-xs text-slate-500">
+              {t(
+                "Jika preview tidak muncul, buka aplikasi lengkap.",
+                "If the preview is unavailable, open the full app."
+              )}
+            </span>
+          </div>
+
+          <div className="flex w-full sm:w-auto gap-2">
+
+            <a
+              href={websiteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover-shine flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-700 active:scale-95 transition-all duration-200"
+            >
+              <ExternalLink size={14} />
+
+              {t(
+                "Buka Aplikasi Lengkap",
+                "Open full app"
+              )}
+            </a>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="hover-shine rounded-xl bg-emerald-400 text-slate-950 px-5 py-2.5 text-xs font-bold hover:bg-emerald-300 active:scale-95 transition-all duration-200 shadow-lg shadow-emerald-500/10"
+            >
+              {t("Tutup", "Close")}
+            </button>
+
           </div>
         </div>
       </div>
