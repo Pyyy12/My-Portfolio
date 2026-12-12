@@ -1209,6 +1209,61 @@ function BackToTop({ label }) {
     </a>
   );
 }
+const featuredProject = {
+  id: "finance-preview",
+  title: "Rupiah Finance Tracker",
+  category: "Personal Finance / Web App",
+  description: "Aplikasi pencatatan pemasukan dan pengeluaran serta pemantauan keuangan pribadi.",
+  descriptionEn: "A personal finance application for tracking income and expenses.",
+  tech_stack: ["Next.js", "React", "Tailwind CSS", "Supabase"],
+  demo_url: "https://pyyynxt212.my.id/",
+  preview: true
+};
+
+function withFeaturedProject(items) {
+  const list = items.filter(item => item.demo_url?.replace(/\/$/, "") !== featuredProject.demo_url.replace(/\/$/, ""));
+  const index = list.findIndex(item => /RFID/i.test(item.title));
+  list.splice(index < 0 ? list.length : index + 1, 0, featuredProject);
+  return list;
+}
+
+function ProjectPreviewModal({ t, onClose }) {
+  const [missing, setMissing] = useState(false);
+  const closeRef = useRef(null);
+  useEffect(() => {
+    const previous = document.activeElement;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    return () => { document.body.style.overflow = overflow; previous?.focus(); };
+  }, []);
+  return (
+    <div onClick={onClose} className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-[fadeIn_0.2s_ease-out]">
+      <div role="dialog" aria-modal="true" aria-labelledby="project-preview-title" onClick={e => e.stopPropagation()} className="w-full max-w-3xl max-h-[90dvh] overflow-y-auto rounded-3xl border border-slate-700 bg-[#0d121d] p-5 sm:p-8 shadow-2xl space-y-5">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-mono uppercase tracking-wider text-emerald-400 mb-2">Web Application / Project Preview</p>
+            <h3 id="project-preview-title" className="text-xl sm:text-2xl font-bold text-white">{featuredProject.title}</h3>
+            <p className="text-sm text-slate-400 mt-2">{t(featuredProject.description, featuredProject.descriptionEn)}</p>
+          </div>
+          <button ref={closeRef} type="button" onClick={onClose} aria-label={t("Tutup", "Close")} className="shrink-0 p-2 rounded-full bg-slate-800 hover:bg-slate-700 transition"><X size={20}/></button>
+        </div>
+        <div className="rounded-2xl border border-slate-700 bg-slate-900 overflow-hidden">
+          {missing ? <div className="min-h-48 flex flex-col items-center justify-center gap-3 p-6 text-center text-slate-400"><Eye size={32}/>{t("Gambar preview belum tersedia. Silakan buka aplikasi lengkap.", "Preview image unavailable. Open the full application.")}</div> : <img src="/projects/finance-tracker.png" alt={t("Tampilan dashboard keuangan", "Finance dashboard preview")} onError={() => setMissing(true)} className="w-full max-h-[55vh] object-contain"/>}
+        </div>
+        <div className="flex flex-wrap gap-2">{featuredProject.tech_stack.map(tech => <span key={tech} className="text-xs font-mono rounded-md border border-slate-700 bg-slate-800 px-3 py-1">{tech}</span>)}</div>
+        <div className="flex flex-col sm:flex-row justify-between gap-3 items-center">
+          <span className="text-xs text-emerald-400 flex items-center gap-2"><Eye size={15}/> {t("Pratinjau Sistem", "System preview")}</span>
+          <div className="flex flex-wrap gap-2">
+            <a href={featuredProject.demo_url} target="_blank" rel="noopener noreferrer" className="hover-shine inline-flex items-center gap-2 rounded-xl bg-slate-800 px-4 py-2 text-xs font-bold hover:bg-slate-700"><ExternalLink size={14}/> {t("Buka Aplikasi Lengkap", "Open full app")}</a>
+            <button type="button" onClick={onClose} className="hover-shine rounded-xl bg-emerald-400 text-slate-950 px-5 py-2 text-xs font-bold hover:bg-emerald-300">{t("Tutup", "Close")}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const [language, setLanguage] = useState(() => {
     try { return localStorage.getItem("portfolio-language") === "en" ? "en" : "id"; }
@@ -1225,6 +1280,7 @@ export default function App() {
   const [selectedCert, setSelectedCert] = useState(null);
   const [selectedSkill, setSelectedSkill] = useState(null);
   const [motorBeltDemoOpen, setMotorBeltDemoOpen] = useState(false);
+  const [projectPreviewOpen, setProjectPreviewOpen] = useState(false);
   const [isWaving, setIsWaving] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
   const greetingVideo = useRef(null);
@@ -1346,6 +1402,7 @@ export default function App() {
         setSelectedCert(null);
         setSelectedSkill(null);
         setMotorBeltDemoOpen(false);
+        setProjectPreviewOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -1357,14 +1414,14 @@ export default function App() {
       try {
         const { data, error } = await supabase.from('projects').select('*').order('id', { ascending: true });
         if (error) throw error;
-        setProjects((data ?? []).map(item => ({
+        setProjects(withFeaturedProject((data ?? []).map(item => ({
           ...item,
           tech_stack: Array.isArray(item.tech_stack) ? item.tech_stack : typeof item.tech_stack === 'string' ? item.tech_stack.split(',').map(tech => tech.trim()).filter(Boolean) : [],
           hasLiveDemo: item.has_live_demo ?? item.hasLiveDemo ?? false
-        })));
+        }))));
       } catch (err) {
         console.warn('Supabase projects unavailable; using fallback:', err);
-        setProjects([
+        setProjects(withFeaturedProject([
           {
             id: 1,
             title: "Industrial PPC & Telemetry Dashboard",
@@ -1396,7 +1453,7 @@ export default function App() {
             github_url: githubUrl,
             demo_url: "#"
           }
-        ]);
+        ]));
       } finally {
         setLoading(false);
       }
@@ -2050,6 +2107,8 @@ export default function App() {
         <MotorBeltDemoModal t={t} onClose={() => setMotorBeltDemoOpen(false)} fullAppUrl={motorBeltAppUrl} />
       )}
 
+      {projectPreviewOpen && <ProjectPreviewModal t={t} onClose={() => setProjectPreviewOpen(false)} />}
+
       {/* Projects Showcase */}
       <section id="projects" className="py-16 sm:py-24 border-t border-slate-800/80 max-w-6xl mx-auto px-6">
         <div data-reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
@@ -2058,13 +2117,13 @@ export default function App() {
             <h2 className="font-heading text-2xl sm:text-3xl font-bold text-white tracking-tight">{t("Katalog Proyek Terpilih", "Selected projects")}</h2>
           </div>
           <span className="text-xs font-mono text-slate-400 bg-slate-800/50 border border-slate-700/60 px-3 py-1.5 rounded-lg w-fit">
-            {t("Terhubung MySQL Laragon", "Laragon MySQL connection")}
+            {t("Katalog Proyek", "Project catalog")}
           </span>
         </div>
 
         {loading ? (
           <div className="py-20 text-center text-slate-500 font-mono text-sm">
-            {t("Memuat data proyek langsung dari Laragon MySQL...", "Loading projects from Laragon MySQL...")}
+            {t("Memuat data proyek dari Supabase...", "Loading projects from Supabase...")}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -2122,7 +2181,17 @@ export default function App() {
                   ))}
                 </div>
 
-                {item.hasLiveDemo && (
+                {item.preview && (
+                  <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
+                    <button type="button" onClick={() => setProjectPreviewOpen(true)} className="hover-shine flex-1 inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl transition-all text-xs active:scale-95">
+                      <Eye size={15}/> {t("Lihat Preview Sistem", "View system preview")}
+                    </button>
+                    <a href={item.demo_url} target="_blank" rel="noopener noreferrer" className="hover-shine flex-1 inline-flex items-center justify-center gap-2 border border-slate-700 bg-slate-800/60 hover:bg-slate-800 text-slate-200 px-4 py-2.5 rounded-xl transition-all text-xs font-semibold">
+                      <ArrowUpRight size={15}/> {t("Buka Aplikasi Lengkap", "Open full app")}
+                    </a>
+                  </div>
+                )}
+                {item.hasLiveDemo && !item.preview && (
                   <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
                     <button
                       onClick={() => setMotorBeltDemoOpen(true)}
@@ -2252,7 +2321,7 @@ export default function App() {
             <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-pink-400 mb-2">
               <Eye size={13} /> {t("Pesan dari Pengunjung", "Visitor messages")}
             </div>
-            <h3 className="font-heading text-lg sm:text-xl font-bold text-white mb-1">{t("TerimakasihYang Sudah Mampir", "Guestbook")}</h3>
+            <h3 className="font-heading text-lg sm:text-xl font-bold text-white mb-1">{t("Terimakasih Yang Sudah Kunjung", "Guestbook")}</h3>
             <p className="text-slate-400 text-xs leading-relaxed mb-5">
               
             </p>
