@@ -450,7 +450,7 @@ const experienceData = [
   {
     role: "Full-Stack Developer",
     organization: "PT Gemala Kempa Daya",
-    period: "2025",
+    period: "2026 - Sekarang",
     tag: "Internship",
     description: "Mengembangkan aplikasi web internal di Divisi IT menggunakan Laravel 8 dan Python serta mengintegrasikan basis data PostgreSQL dan Oracle.",
     descriptionEn: "Developed internal web applications in the IT division using Laravel 8 and Python and integrated PostgreSQL and Oracle databases.",
@@ -459,7 +459,7 @@ const experienceData = [
   {
     role: "Core Technical & Committee Coordinator",
     organization: "HIMASIS STMI Jakarta",
-    period: "2025",
+    period: "2024 - 2026",
     tag: "Organization",
     description: "Mengkoordinasikan infrastruktur teknis, manajemen operasional event tahunan TWITER MAZE, dan publikasi program kerja.",
     descriptionEn: "Coordinated technical infrastructure, operations for the annual TWITER MAZE event and communications for committee programs.",
