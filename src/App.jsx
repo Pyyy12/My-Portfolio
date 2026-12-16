@@ -448,13 +448,13 @@ const experienceData = [
     skills: ["React", "Laravel", "MySQL", "Python", "FastAPI"]
   },
   {
-    role: "Data Clustering & IT Systems Intern",
-    organization: "Auto2000 Kramat Jati",
+    role: "Full-Stack Developer",
+    organization: "PT Gemala Kempa Daya",
     period: "2025",
     tag: "Internship",
-    description: "Menganalisis dan mengelompokkan data pelanggan servis serta optimasi basis data operasional bengkel terintegrasi.",
-    descriptionEn: "Analyzed and clustered service customer data and optimized the workshop operations database.",
-    skills: ["Data Clustering", "Python", "MySQL", "Data Pipeline"]
+    description: "Mengembangkan aplikasi web internal di Divisi IT menggunakan Laravel 8 dan Python serta mengintegrasikan basis data PostgreSQL dan Oracle.",
+    descriptionEn: "Developed internal web applications in the IT division using Laravel 8 and Python and integrated PostgreSQL and Oracle databases.",
+    skills: ["PostgreSQL", "Oracle", "Python", "Laravel 8"]
   },
   {
     role: "Core Technical & Committee Coordinator",
