@@ -1217,6 +1217,8 @@ const featuredProject = {
   descriptionEn: "A personal finance application for tracking income and expenses.",
   tech_stack: ["Next.js", "React", "Tailwind CSS", "Supabase"],
   demo_url: "https://pyyynxt212.my.id/",
+  previewImage: "/previews/rupiah-finance-desktop.webp",
+  previewMobileImage: "/previews/rupiah-finance-mobile.webp",
   preview: true
 };
 
@@ -1232,6 +1234,8 @@ function withFeaturedProject(items) {
       "A personal journal documenting work, learning, and community activities through notes and photo galleries.",
     tech_stack: ["Next.js", "TypeScript", "Supabase", "Google Drive API"],
     demo_url: "https://photospyyy.cv/",
+    previewImage: "/previews/jurnal-aktivitas-desktop.webp",
+    previewMobileImage: "/previews/jurnal-aktivitas-mobile.webp",
     preview: true
   };
 
@@ -1267,9 +1271,7 @@ function withFeaturedProject(items) {
 function ProjectPreviewModal({ project, t, onClose }) {
   const dialogRef = useRef(null);
   const closeRef = useRef(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [frameKey, setFrameKey] = useState(0);
-  const websiteUrl = project.demo_url;
+  const [imageUnavailable, setImageUnavailable] = useState(false);
   const title = t(project.title, project.titleEn ?? project.title_en);
 
   useEffect(() => {
@@ -1288,16 +1290,11 @@ function ProjectPreviewModal({ project, t, onClose }) {
     };
   }, []);
 
-  function refreshPreview() {
-    setIsLoading(true);
-    setFrameKey((key) => key + 1);
-  }
-
   return (
     <dialog
       ref={dialogRef}
-      className="project-preview-dialog bg-[#0d121d] text-slate-100 shadow-2xl"
-      aria-labelledby="project-preview-title"
+      className="project-image-preview"
+      aria-label={`${t("Preview", "Preview")} — ${title}`}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -1307,166 +1304,115 @@ function ProjectPreviewModal({ project, t, onClose }) {
       }}
     >
       <style>{`
-        .project-preview-dialog {
+        .project-image-preview {
           position: fixed;
           inset: 0;
-          margin: auto;
-          width: min(72rem, calc(100% - 2rem));
-          height: min(52rem, calc(100vh - 2rem));
-          height: min(52rem, calc(100dvh - 2rem));
+          width: min(calc(100% - 1.5rem), 68rem);
           max-width: none;
           max-height: none;
-          box-sizing: border-box;
           padding: 0;
-          border: 1px solid #334155;
-          border-radius: 1.25rem;
-          overflow: hidden;
+          margin: auto;
+          border: 0;
+          background: transparent;
+          color: #fff;
+          overflow: visible;
         }
 
-        .project-preview-dialog::backdrop {
-          background: rgb(0 0 0 / 85%);
+        .project-image-preview::backdrop {
+          background: rgb(4 7 13 / 90%);
           backdrop-filter: blur(6px);
         }
 
-        .project-preview-layout {
+        .project-image-preview-top {
           display: flex;
-          flex-direction: column;
-          height: 100%;
-          min-width: 0;
-          box-sizing: border-box;
+          justify-content: flex-end;
+          margin-bottom: 0.5rem;
         }
 
-        .project-preview-screen {
-          position: relative;
-          flex: 1 1 0;
-          min-width: 0;
-          min-height: 0;
-          overflow: hidden;
-          background: #0b101b;
+        .project-image-preview-close {
+          display: grid;
+          place-items: center;
+          width: 44px;
+          height: 44px;
+          color: #fff;
+          background: #1e293b;
+          border: 1px solid #334155;
+          border-radius: 50%;
+          cursor: pointer;
         }
 
-        .project-preview-screen > iframe {
-          position: absolute;
-          inset: 0;
+        .project-image-preview-close:hover {
+          background: #334155;
+        }
+
+        .project-image-preview-link {
+          display: table;
+          max-width: 100%;
+          margin-inline: auto;
+          border-radius: 0.75rem;
+          color: #fff;
+        }
+
+        .project-image-preview-close:focus-visible,
+        .project-image-preview-link:focus-visible {
+          outline: 2px solid #6ee7b7;
+          outline-offset: 3px;
+        }
+
+        .project-image-preview-link img {
           display: block;
-          width: 100%;
-          height: 100%;
-          max-width: none;
-          max-height: none;
-          margin: 0;
-          border: 0;
+          width: auto;
+          height: auto;
+          max-width: 100%;
+          max-height: calc(100vh - 4.75rem);
+          max-height: calc(100dvh - 4.75rem);
+          margin-inline: auto;
+          border-radius: inherit;
+          object-fit: contain;
         }
 
-        @media (max-width: 639px), (max-height: 550px) {
-          .project-preview-dialog {
-            width: 100%;
-            height: 100vh;
-            height: 100dvh;
-            border: 0;
-            border-radius: 0;
-          }
-
-          .project-preview-layout {
-            padding: env(safe-area-inset-top) env(safe-area-inset-right)
-              env(safe-area-inset-bottom) env(safe-area-inset-left);
-          }
-
-          .project-preview-description,
-          .project-preview-tech {
-            display: none;
-          }
+        .project-image-preview-fallback {
+          display: block;
+          border-radius: inherit;
+          padding: 0.75rem 1rem;
+          background: #1e293b;
         }
       `}</style>
 
-      <div className="project-preview-layout">
-        <header className="flex shrink-0 items-start justify-between gap-3 px-3 py-3 sm:px-5">
-          <div className="min-w-0">
-            <div className="mb-1 flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider text-emerald-400">
-              <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
-              {t("Pratinjau Sistem", "System Preview")}
-            </div>
-            <h3 id="project-preview-title" className="break-words text-base font-bold text-white sm:text-xl">
-              {title}
-            </h3>
-            <p className="project-preview-description mt-1 text-sm text-slate-400">
-              {t(project.description, project.descriptionEn ?? project.description_en)}
-            </p>
-          </div>
-
-          <button
-            ref={closeRef}
-            type="button"
-            onClick={onClose}
-            aria-label={t("Tutup preview", "Close preview")}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white"
-          >
-            <X size={20} />
-          </button>
-        </header>
-
-        <div className="flex shrink-0 items-center gap-2 border-y border-slate-700/70 bg-[#151c2b] px-3 py-1.5 sm:px-5">
-          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-700 bg-[#0b101b] px-3 py-2">
-            <CheckCircle2 size={14} className="shrink-0 text-emerald-400" />
-            <span className="truncate font-mono text-xs text-slate-300">{websiteUrl}</span>
-          </div>
-
-          <button
-            type="button"
-            onClick={refreshPreview}
-            aria-label={t("Muat ulang preview", "Refresh preview")}
-            title={t("Muat ulang preview", "Refresh preview")}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-slate-300 hover:bg-slate-800 hover:text-emerald-400"
-          >
-            <RotateCcw size={17} className={isLoading ? "animate-spin" : ""} />
-          </button>
-
-          <a
-            href={websiteUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={t("Buka aplikasi lengkap", "Open full app")}
-            title={t("Buka aplikasi lengkap", "Open full app")}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center gap-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-emerald-400 sm:w-auto sm:px-3"
-          >
-            <ExternalLink size={17} />
-            <span className="hidden text-xs font-semibold sm:inline">
-              {t("Buka aplikasi lengkap", "Open full app")}
-            </span>
-          </a>
-        </div>
-
-        <div className="project-preview-screen" aria-busy={isLoading}>
-          <iframe
-            key={frameKey}
-            src={websiteUrl}
-            title={`${title} — ${t("Pratinjau", "Preview")}`}
-            onLoad={() => setIsLoading(false)}
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
-          />
-
-          {isLoading && (
-            <div
-              role="status"
-              className="absolute inset-0 z-10 flex items-center justify-center gap-3 bg-[#0b101b] text-sm text-slate-200"
-            >
-              <span className="h-6 w-6 animate-spin rounded-full border-2 border-emerald-400/25 border-t-emerald-400" />
-              {t("Memuat aplikasi...", "Loading application...")}
-            </div>
-          )}
-        </div>
-
-        <div className="project-preview-tech flex shrink-0 flex-wrap gap-2 border-t border-slate-800 px-5 py-3">
-          {project.tech_stack?.map((tech) => (
-            <span
-              key={tech}
-              className="rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 font-mono text-xs text-slate-300"
-            >
-              {tech}
-            </span>
-          ))}
-        </div>
+      <div className="project-image-preview-top">
+        <button
+          ref={closeRef}
+          type="button"
+          onClick={onClose}
+          aria-label={t("Tutup preview", "Close preview")}
+          className="project-image-preview-close"
+        >
+          <X size={20} />
+        </button>
       </div>
+
+      <a
+        href={project.demo_url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="project-image-preview-link"
+        aria-label={`${t("Buka website", "Open website")} ${title}`}
+      >
+        {imageUnavailable ? (
+          <span className="project-image-preview-fallback">
+            {t("Buka website", "Open website")} {title} ↗
+          </span>
+        ) : (
+          <picture>
+            <source media="(max-width: 639px)" srcSet={project.previewMobileImage} />
+            <img
+              src={project.previewImage}
+              alt={`${t("Tangkapan layar", "Screenshot of")} ${title}`}
+              onError={() => setImageUnavailable(true)}
+            />
+          </picture>
+        )}
+      </a>
     </dialog>
   );
 }
