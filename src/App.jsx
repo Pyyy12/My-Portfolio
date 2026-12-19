@@ -1221,10 +1221,46 @@ const featuredProject = {
 };
 
 function withFeaturedProject(items) {
-  const list = items.filter(item => item.demo_url?.replace(/\/$/, "") !== featuredProject.demo_url.replace(/\/$/, ""));
-  const index = list.findIndex(item => /RFID/i.test(item.title));
-  list.splice(index < 0 ? list.length : index + 1, 0, featuredProject);
-  return list;
+  const activityJournalProject = {
+    id: "activity-journal",
+    title: "Jurnal Aktivitas",
+    titleEn: "Activity Journal",
+    category: "Personal Journal / Web App",
+    description:
+      "Jurnal pribadi untuk mendokumentasikan kegiatan kerja, belajar, dan komunitas melalui catatan dan galeri foto.",
+    descriptionEn:
+      "A personal journal documenting work, learning, and community activities through notes and photo galleries.",
+    tech_stack: ["Next.js", "TypeScript", "Supabase", "Google Drive API"],
+    demo_url: "https://photospyyy.cv/"
+  };
+
+  const normalizeUrl = (url) => url?.trim().replace(/\/$/, "");
+  const journalUrl = normalizeUrl(activityJournalProject.demo_url);
+  const financeUrl = normalizeUrl(featuredProject.demo_url);
+  const isJournalSlot = (item) =>
+    item.title?.trim() === "Industrial PPC & Telemetry Dashboard" ||
+    normalizeUrl(item.demo_url) === journalUrl;
+
+  // Prefer the original Industrial PPC position if both projects already exist.
+  const oldIndex = items.findIndex(
+    (item) => item.title?.trim() === "Industrial PPC & Telemetry Dashboard"
+  );
+  const journalIndex = oldIndex < 0 ? items.findIndex(isJournalSlot) : oldIndex;
+  const remainingProjects = items.filter(
+    (item) => !isJournalSlot(item) && normalizeUrl(item.demo_url) !== financeUrl
+  );
+
+  const journalPosition = items
+    .slice(0, Math.max(journalIndex, 0))
+    .filter((item) => remainingProjects.includes(item)).length;
+
+  remainingProjects.splice(journalPosition, 0, activityJournalProject);
+
+  const rfidIndex = remainingProjects.findIndex((item) => /RFID/i.test(item.title));
+  const financePosition = rfidIndex < 0 ? remainingProjects.length : rfidIndex + 1;
+  remainingProjects.splice(financePosition, 0, featuredProject);
+
+  return remainingProjects;
 }
 
 function ProjectPreviewModal({ t, onClose }) {
@@ -1625,16 +1661,6 @@ export default function App() {
       } catch (err) {
         console.warn('Supabase projects unavailable; using fallback:', err);
         setProjects(withFeaturedProject([
-          {
-            id: 1,
-            title: "Industrial PPC & Telemetry Dashboard",
-            category: "Industrial Systems",
-            description: "Sistem monitoring lini produksi real-time dan tracking output mesin manufaktur berpresisi tinggi.",
-            descriptionEn: "A real-time production dashboard for monitoring lines and tracking machine output.",
-            tech_stack: ["React", "Laravel", "MySQL", "TailwindCSS"],
-            github_url: githubUrl,
-            demo_url: "#"
-          },
           {
             id: 2,
             title: "Defect Detection Vision System",
