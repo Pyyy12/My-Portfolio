@@ -1231,7 +1231,8 @@ function withFeaturedProject(items) {
     descriptionEn:
       "A personal journal documenting work, learning, and community activities through notes and photo galleries.",
     tech_stack: ["Next.js", "TypeScript", "Supabase", "Google Drive API"],
-    demo_url: "https://photospyyy.cv/"
+    demo_url: "https://photospyyy.cv/",
+    preview: true
   };
 
   const normalizeUrl = (url) => url?.trim().replace(/\/$/, "");
@@ -1263,69 +1264,132 @@ function withFeaturedProject(items) {
   return remainingProjects;
 }
 
-function ProjectPreviewModal({ t, onClose }) {
+function ProjectPreviewModal({ project, t, onClose }) {
+  const dialogRef = useRef(null);
+  const closeRef = useRef(null);
   const [isLoading, setIsLoading] = useState(true);
   const [frameKey, setFrameKey] = useState(0);
-  const closeRef = useRef(null);
-
-  const websiteUrl = featuredProject.demo_url;
+  const websiteUrl = project.demo_url;
+  const title = t(project.title, project.titleEn ?? project.title_en);
 
   useEffect(() => {
-    const previous = document.activeElement;
-    const overflow = document.body.style.overflow;
+    const dialog = dialogRef.current;
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
 
+    dialog.showModal();
     document.body.style.overflow = "hidden";
-    closeRef.current?.focus();
+    closeRef.current?.focus({ preventScroll: true });
 
     return () => {
-      document.body.style.overflow = overflow;
-      previous?.focus();
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus({ preventScroll: true });
     };
   }, []);
 
-  const handleRefresh = () => {
+  function refreshPreview() {
     setIsLoading(true);
-    setFrameKey((prev) => prev + 1);
-  };
+    setFrameKey((key) => key + 1);
+  }
 
   return (
-    <div
-      onClick={onClose}
-      className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-[fadeIn_0.2s_ease-out]"
+    <dialog
+      ref={dialogRef}
+      className="project-preview-dialog bg-[#0d121d] text-slate-100 shadow-2xl"
+      aria-labelledby="project-preview-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="project-preview-title"
-        onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-6xl max-h-[94dvh] overflow-y-auto rounded-2xl sm:rounded-3xl border border-slate-700 bg-[#0d121d] p-4 sm:p-6 shadow-2xl space-y-4"
-      >
-        {/* Header Popup */}
-        <div className="flex items-start justify-between gap-4">
+      <style>{`
+        .project-preview-dialog {
+          position: fixed;
+          inset: 0;
+          margin: auto;
+          width: min(72rem, calc(100% - 2rem));
+          height: min(52rem, calc(100vh - 2rem));
+          height: min(52rem, calc(100dvh - 2rem));
+          max-width: none;
+          max-height: none;
+          box-sizing: border-box;
+          padding: 0;
+          border: 1px solid #334155;
+          border-radius: 1.25rem;
+          overflow: hidden;
+        }
+
+        .project-preview-dialog::backdrop {
+          background: rgb(0 0 0 / 85%);
+          backdrop-filter: blur(6px);
+        }
+
+        .project-preview-layout {
+          display: flex;
+          flex-direction: column;
+          height: 100%;
+          min-width: 0;
+          box-sizing: border-box;
+        }
+
+        .project-preview-screen {
+          position: relative;
+          flex: 1 1 0;
+          min-width: 0;
+          min-height: 0;
+          overflow: hidden;
+          background: #0b101b;
+        }
+
+        .project-preview-screen > iframe {
+          position: absolute;
+          inset: 0;
+          display: block;
+          width: 100%;
+          height: 100%;
+          max-width: none;
+          max-height: none;
+          margin: 0;
+          border: 0;
+        }
+
+        @media (max-width: 639px), (max-height: 550px) {
+          .project-preview-dialog {
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            border: 0;
+            border-radius: 0;
+          }
+
+          .project-preview-layout {
+            padding: env(safe-area-inset-top) env(safe-area-inset-right)
+              env(safe-area-inset-bottom) env(safe-area-inset-left);
+          }
+
+          .project-preview-description,
+          .project-preview-tech {
+            display: none;
+          }
+        }
+      `}</style>
+
+      <div className="project-preview-layout">
+        <header className="flex shrink-0 items-start justify-between gap-3 px-3 py-3 sm:px-5">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 mb-2">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-              </span>
-
-              <p className="text-[10px] sm:text-xs font-mono uppercase tracking-wider text-emerald-400">
-                Web Application / Live Preview
-              </p>
+            <div className="mb-1 flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider text-emerald-400">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
+              {t("Pratinjau Sistem", "System Preview")}
             </div>
-
-            <h3
-              id="project-preview-title"
-              className="text-xl sm:text-2xl font-bold text-white"
-            >
-              {featuredProject.title}
+            <h3 id="project-preview-title" className="break-words text-base font-bold text-white sm:text-xl">
+              {title}
             </h3>
-
-            <p className="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
-              {t(
-                featuredProject.description,
-                featuredProject.descriptionEn
-              )}
+            <p className="project-preview-description mt-1 text-sm text-slate-400">
+              {t(project.description, project.descriptionEn ?? project.description_en)}
             </p>
           </div>
 
@@ -1333,173 +1397,77 @@ function ProjectPreviewModal({ t, onClose }) {
             ref={closeRef}
             type="button"
             onClick={onClose}
-            aria-label={t("Tutup", "Close")}
-            className="shrink-0 p-2.5 rounded-full bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 active:scale-90 transition-all duration-200"
+            aria-label={t("Tutup preview", "Close preview")}
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white"
           >
             <X size={20} />
           </button>
-        </div>
+        </header>
 
-        {/* Mini Browser */}
-        <div className="rounded-xl sm:rounded-2xl border border-slate-700 bg-[#080c14] overflow-hidden shadow-xl">
-
-          {/* Browser Toolbar */}
-          <div className="flex items-center gap-2 sm:gap-4 px-3 sm:px-4 py-3 bg-[#151c2b] border-b border-slate-700/70">
-
-            {/* Browser Indicators */}
-            <div className="hidden sm:flex items-center gap-1.5 shrink-0">
-              <span className="w-2.5 h-2.5 rounded-full bg-red-400" />
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-            </div>
-
-            {/* Address Bar */}
-            <div className="flex-1 min-w-0 flex items-center gap-2 rounded-lg border border-slate-700/80 bg-[#0b101b] px-3 py-2">
-              <CheckCircle2
-                size={13}
-                className="text-emerald-400 shrink-0"
-              />
-
-              <span className="text-[10px] sm:text-xs font-mono text-slate-400 truncate">
-                {websiteUrl}
-              </span>
-            </div>
-
-            {/* Refresh Button */}
-            <button
-              type="button"
-              onClick={handleRefresh}
-              title={t("Muat ulang", "Refresh")}
-              aria-label={t("Muat ulang preview", "Refresh preview")}
-              className="shrink-0 p-2 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-slate-800 active:scale-90 transition-all duration-200"
-            >
-              <RotateCcw
-                size={16}
-                className={isLoading ? "animate-spin" : ""}
-              />
-            </button>
-
-            {/* Open New Tab */}
-            <a
-              href={websiteUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={t("Buka tab baru", "Open new tab")}
-              aria-label={t("Buka tab baru", "Open new tab")}
-              className="shrink-0 p-2 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-slate-800 active:scale-90 transition-all duration-200"
-            >
-              <ExternalLink size={16} />
-            </a>
+        <div className="flex shrink-0 items-center gap-2 border-y border-slate-700/70 bg-[#151c2b] px-3 py-1.5 sm:px-5">
+          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-700 bg-[#0b101b] px-3 py-2">
+            <CheckCircle2 size={14} className="shrink-0 text-emerald-400" />
+            <span className="truncate font-mono text-xs text-slate-300">{websiteUrl}</span>
           </div>
 
-          {/* Website Preview */}
-          <div className="relative w-full h-[55dvh] sm:h-[60dvh] bg-[#0b101b]">
+          <button
+            type="button"
+            onClick={refreshPreview}
+            aria-label={t("Muat ulang preview", "Refresh preview")}
+            title={t("Muat ulang preview", "Refresh preview")}
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-slate-300 hover:bg-slate-800 hover:text-emerald-400"
+          >
+            <RotateCcw size={17} className={isLoading ? "animate-spin" : ""} />
+          </button>
 
-            {/* Loading Animation */}
-            {isLoading && (
-              <div
-                role="status"
-                className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-[#0b101b]"
-              >
-                <div className="relative w-12 h-12">
-                  <div className="absolute inset-0 rounded-full border-2 border-emerald-500/20" />
-
-                  <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-emerald-400 animate-spin" />
-                </div>
-
-                <div className="text-center">
-                  <p className="text-sm font-semibold text-white">
-                    {t(
-                      "Memuat aplikasi...",
-                      "Loading application..."
-                    )}
-                  </p>
-
-                  <p className="text-xs text-slate-500 mt-1">
-                    {t(
-                      "Menghubungkan ke website",
-                      "Connecting to website"
-                    )}
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* Live Website Iframe */}
-            <iframe
-              key={frameKey}
-              src={websiteUrl}
-              title="Rupiah Finance Tracker Live Preview"
-              onLoad={() => setIsLoading(false)}
-              loading="eager"
-              allowFullScreen
-              referrerPolicy="strict-origin-when-cross-origin"
-              className="block w-full h-full border-0 bg-white"
-            />
-          </div>
+          <a
+            href={websiteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t("Buka aplikasi lengkap", "Open full app")}
+            title={t("Buka aplikasi lengkap", "Open full app")}
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center gap-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-emerald-400 sm:w-auto sm:px-3"
+          >
+            <ExternalLink size={17} />
+            <span className="hidden text-xs font-semibold sm:inline">
+              {t("Buka aplikasi lengkap", "Open full app")}
+            </span>
+          </a>
         </div>
 
-        {/* Technology Stack */}
-        <div className="flex flex-wrap items-center gap-2">
-          {featuredProject.tech_stack.map((tech) => (
+        <div className="project-preview-screen" aria-busy={isLoading}>
+          <iframe
+            key={frameKey}
+            src={websiteUrl}
+            title={`${title} — ${t("Pratinjau", "Preview")}`}
+            onLoad={() => setIsLoading(false)}
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
+
+          {isLoading && (
+            <div
+              role="status"
+              className="absolute inset-0 z-10 flex items-center justify-center gap-3 bg-[#0b101b] text-sm text-slate-200"
+            >
+              <span className="h-6 w-6 animate-spin rounded-full border-2 border-emerald-400/25 border-t-emerald-400" />
+              {t("Memuat aplikasi...", "Loading application...")}
+            </div>
+          )}
+        </div>
+
+        <div className="project-preview-tech flex shrink-0 flex-wrap gap-2 border-t border-slate-800 px-5 py-3">
+          {project.tech_stack?.map((tech) => (
             <span
               key={tech}
-              className="text-[10px] sm:text-xs font-mono rounded-md border border-slate-700 bg-slate-800 px-3 py-1 text-slate-300 hover:border-emerald-500/40 transition-colors"
+              className="rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 font-mono text-xs text-slate-300"
             >
               {tech}
             </span>
           ))}
         </div>
-
-        {/* Popup Footer */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-3 border-t border-slate-800">
-
-          <div className="flex flex-col gap-1">
-            <span className="text-xs text-emerald-400 flex items-center gap-2">
-              <Eye size={15} />
-
-              {t(
-                "Live Website Preview",
-                "Live Website Preview"
-              )}
-            </span>
-
-            <span className="text-[10px] sm:text-xs text-slate-500">
-              {t(
-                "Jika preview tidak muncul, buka aplikasi lengkap.",
-                "If the preview is unavailable, open the full app."
-              )}
-            </span>
-          </div>
-
-          <div className="flex w-full sm:w-auto gap-2">
-
-            <a
-              href={websiteUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover-shine flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-700 active:scale-95 transition-all duration-200"
-            >
-              <ExternalLink size={14} />
-
-              {t(
-                "Buka Aplikasi Lengkap",
-                "Open full app"
-              )}
-            </a>
-
-            <button
-              type="button"
-              onClick={onClose}
-              className="hover-shine rounded-xl bg-emerald-400 text-slate-950 px-5 py-2.5 text-xs font-bold hover:bg-emerald-300 active:scale-95 transition-all duration-200 shadow-lg shadow-emerald-500/10"
-            >
-              {t("Tutup", "Close")}
-            </button>
-
-          </div>
-        </div>
       </div>
-    </div>
+    </dialog>
   );
 }
 
@@ -1519,7 +1487,7 @@ export default function App() {
   const [selectedCert, setSelectedCert] = useState(null);
   const [selectedSkill, setSelectedSkill] = useState(null);
   const [motorBeltDemoOpen, setMotorBeltDemoOpen] = useState(false);
-  const [projectPreviewOpen, setProjectPreviewOpen] = useState(false);
+  const [selectedPreviewProject, setSelectedPreviewProject] = useState(null);
   const [isWaving, setIsWaving] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
   const greetingVideo = useRef(null);
@@ -1641,7 +1609,6 @@ export default function App() {
         setSelectedCert(null);
         setSelectedSkill(null);
         setMotorBeltDemoOpen(false);
-        setProjectPreviewOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -2336,7 +2303,14 @@ export default function App() {
         <MotorBeltDemoModal t={t} onClose={() => setMotorBeltDemoOpen(false)} fullAppUrl={motorBeltAppUrl} />
       )}
 
-      {projectPreviewOpen && <ProjectPreviewModal t={t} onClose={() => setProjectPreviewOpen(false)} />}
+      {selectedPreviewProject && (
+        <ProjectPreviewModal
+          key={selectedPreviewProject.id}
+          project={selectedPreviewProject}
+          t={t}
+          onClose={() => setSelectedPreviewProject(null)}
+        />
+      )}
 
       {/* Projects Showcase */}
       <section id="projects" className="py-16 sm:py-24 border-t border-slate-800/80 max-w-6xl mx-auto px-6">
@@ -2412,7 +2386,7 @@ export default function App() {
 
                 {item.preview && (
                   <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
-                    <button type="button" onClick={() => setProjectPreviewOpen(true)} className="hover-shine flex-1 inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl transition-all text-xs active:scale-95">
+                    <button type="button" onClick={() => setSelectedPreviewProject(item)} className="hover-shine flex-1 inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl transition-all text-xs active:scale-95">
                       <Eye size={15}/> {t("Lihat Preview Sistem", "View system preview")}
                     </button>
                     <a href={item.demo_url} target="_blank" rel="noopener noreferrer" className="hover-shine flex-1 inline-flex items-center justify-center gap-2 border border-slate-700 bg-slate-800/60 hover:bg-slate-800 text-slate-200 px-4 py-2.5 rounded-xl transition-all text-xs font-semibold">
