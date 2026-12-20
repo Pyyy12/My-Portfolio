@@ -1630,8 +1630,7 @@ export default function App() {
         .portfolio-shell nav svg { flex-shrink: 0; }
         .portfolio-shell a:focus-visible, .portfolio-shell button:focus-visible { outline: 2px solid #5eead4; outline-offset: 4px; }
         .portfolio-shell #hero a { justify-content: center; white-space: nowrap; }
-        .portfolio-shell #projects .group, .portfolio-shell #certificates .group { background: linear-gradient(145deg,#111827,#0b1019); border-color: #253244; }
-        .portfolio-shell #certificates .group > div:last-child { flex-wrap: wrap; gap: 8px; overflow-wrap: anywhere; }
+        .portfolio-shell #projects .group { background: linear-gradient(145deg,#111827,#0b1019); border-color: #253244; }
         @media (max-width: 639px) {
           .portfolio-shell #hero a { flex: 1 1 42%; padding: 12px 8px; font-size: 12px; }
           .portfolio-shell #hero h1 { font-size: clamp(28px, 9vw, 40px); }
@@ -2079,44 +2078,49 @@ export default function App() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {certificatesData.map((cert) => (
-            <div
-              data-reveal key={cert.id}
+            <button
+              key={cert.id}
+              type="button"
+              data-reveal
               onClick={() => setSelectedCert(cert)}
-              className="p-6 rounded-2xl border border-slate-800 bg-[#0c1018] hover:border-pink-500/50 hover:shadow-xl hover:shadow-pink-500/10 hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between cursor-pointer group relative overflow-hidden"
+              className="group relative flex h-full w-full min-w-0 cursor-pointer flex-col rounded-2xl border border-[#253244] bg-[linear-gradient(145deg,#111827,#0b1019)] p-6 text-left transition-all duration-300 hover:border-pink-500/50 hover:shadow-lg hover:shadow-pink-500/10 focus-visible:border-pink-500/50 motion-safe:hover:-translate-y-1"
             >
-              <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                <span className="flex items-center gap-1 text-[11px] font-mono text-pink-400 bg-pink-500/10 px-2.5 py-1 rounded-lg border border-pink-500/20">
-                  <Eye size={12} /> {t("Buka Pratinjau", "Preview certificate")}
+              <span className="mb-4 flex items-start justify-between gap-3 font-mono text-xs">
+                <span className="min-w-0 break-words rounded border border-pink-500/20 bg-pink-500/10 px-2.5 py-1 text-pink-400">
+                  {cert.tag}
                 </span>
-              </div>
+                <span className="shrink-0 py-1 tabular-nums text-slate-400">
+                  {cert.year}
+                </span>
+              </span>
 
-              <div>
-                <div className="flex items-center justify-between text-xs font-mono text-slate-400 mb-4">
-                  <span className="px-2.5 py-1 rounded bg-pink-500/10 text-pink-400 border border-pink-500/20">
-                    {cert.tag}
-                  </span>
-                  <span>{cert.year}</span>
-                </div>
+              <span className="mb-4 flex items-center justify-between gap-3">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-700/60 bg-slate-800/80 text-pink-400 transition-colors group-hover:border-pink-500/25 group-hover:bg-pink-500/10">
+                  <Award size={24} aria-hidden="true" />
+                </span>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 transition-colors group-hover:bg-pink-500/10 group-hover:text-pink-300 group-focus-visible:bg-pink-500/10 group-focus-visible:text-pink-300">
+                  <Eye size={15} aria-hidden="true" />
+                </span>
+              </span>
 
-                <div className="w-12 h-12 rounded-xl bg-slate-800/80 border border-slate-700/60 flex items-center justify-center text-pink-400 mb-4 group-hover:scale-110 group-hover:bg-pink-500/10 transition-all">
-                  <Award size={24} />
-                </div>
+              <span className="mb-2 block break-words text-base font-bold leading-snug text-white transition-colors group-hover:text-pink-300 group-focus-visible:text-pink-300">
+                {t(cert.title, cert.titleEn)}
+              </span>
+              <span className="mb-4 block break-words font-mono text-xs text-slate-400">
+                {t("Penerbit:", "Issued by:")} {cert.issuer}
+              </span>
 
-                <h3 className="text-base font-bold text-white mb-2 leading-snug group-hover:text-pink-300 transition-colors">
-                  {t(cert.title, cert.titleEn)}
-                </h3>
-                <p className="text-xs text-slate-400 font-mono mb-4">
-                  {t("Penerbit:", "Issued by:")} {cert.issuer}
-                </p>
-              </div>
-
-              <div className="pt-4 border-t border-slate-800/80 flex items-center justify-between text-[11px] font-mono text-slate-400">
-                <span>ID: {cert.code}</span>
-                <span className="text-emerald-400 flex items-center gap-1"><CheckCircle2 size={12} /> Valid</span>
-              </div>
-            </div>
+              <span className="mt-auto flex w-full flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-4 font-mono text-[11px] text-slate-400">
+                <span className="min-w-0 [overflow-wrap:anywhere]">
+                  ID: {cert.code}
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-1 text-emerald-400">
+                  <CheckCircle2 size={12} aria-hidden="true" /> Valid
+                </span>
+              </span>
+            </button>
           ))}
         </div>
       </section>
